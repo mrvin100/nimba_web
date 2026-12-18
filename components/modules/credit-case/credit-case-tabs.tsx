@@ -16,6 +16,7 @@ import { ClientIdentityCard } from "./client-identity-card";
 import { ConditionsDeBanqueCard } from "./conditions-de-banque-card";
 import { CreditCaseDetail } from "./credit-case-detail";
 import { CreditCaseSettings } from "./credit-case-settings";
+import { useCaseTypes, useCreditCase } from "./useCreditCase";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -38,7 +39,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export function CreditCaseTabs({ caseId, backHref }: Readonly<{ caseId: string; backHref?: string }>) {
   const searchParams = useSearchParams();
   const overview = useAmortizationOverview(caseId, {});
+  const { data: creditCase } = useCreditCase(caseId);
+  const { data: caseTypes } = useCaseTypes();
   const tab = searchParams.get("tab");
+  // A type whose policy produces no traités (MC2/MUFFA) imports its TA but offers
+  // no generation; the backend refuses it anyway. Unknown until both queries land,
+  // in which case the button stays available as before.
+  const generatesTraites =
+    caseTypes?.find(
+      (type) => type.productType === creditCase?.productType && type.contractType === creditCase?.contractType,
+    )?.generatesTraites ?? true;
 
   if (tab === "fiche-analyse") {
     return <AnalysisSheetPanel caseId={caseId} />;
@@ -101,7 +111,7 @@ export function CreditCaseTabs({ caseId, backHref }: Readonly<{ caseId: string; 
       </TabsContent>
 
       <TabsContent value="echeancier" className="pt-4">
-        <AmortizationPanel caseId={caseId} />
+        <AmortizationPanel caseId={caseId} generatesTraites={generatesTraites} />
       </TabsContent>
     </Tabs>
   );
