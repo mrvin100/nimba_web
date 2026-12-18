@@ -108,14 +108,14 @@ export function ScheduleImport({ caseId, onUploaded }: { caseId: string; onUploa
         <Info />
         <AlertTitle>Import de l&apos;échéancier</AlertTitle>
         <AlertDescription>
-          Depuis Excel : <strong>Fichier → Enregistrer sous → CSV UTF-8 (délimité par des virgules)</strong>. La virgule
-          et le point-virgule sont acceptés, ainsi que l&apos;ancien format{" "}
+          Depuis Excel : <strong>Fichier → Enregistrer sous → CSV UTF-8 (délimité par des virgules)</strong>. Le
+          point-virgule, la virgule et la tabulation sont acceptés, ainsi que l&apos;ancien format{" "}
           <strong>CSV (délimité par des virgules)</strong> des versions d&apos;Excel qui n&apos;ont pas d&apos;option
           UTF-8. L&apos;aperçu vérifie le format avant l&apos;import définitif, puis vous générez les trades.
         </AlertDescription>
       </Alert>
 
-      <FileDropzone file={file} onFile={onFileSelect} accept=".csv,text/csv" hint="Fichier .csv de l'échéancier" />
+      <FileDropzone file={file} onFile={onFileSelect} accept=".csv,.txt,text/csv,text/plain" hint="Fichier .csv de l'échéancier" />
 
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={onPreview} disabled={!file || previewMutation.isPending}>
