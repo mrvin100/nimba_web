@@ -20,8 +20,13 @@ import { Skeleton } from "@/components/ui/skeleton";
  * nothing imported (the import workflow), imported but trades not generated
  * (generate / re-import), trades generated (collapsible list, with a regenerate
  * warning when a re-import superseded the generated trades' source version).
+ * [generatesTraites] is false for a dossier type that produces no traités
+ * (MC2/MUFFA): its TA is still imported, but no generation is offered.
  */
-export function AmortizationPanel({ caseId }: Readonly<{ caseId: string }>) {
+export function AmortizationPanel({
+  caseId,
+  generatesTraites = true,
+}: Readonly<{ caseId: string; generatesTraites?: boolean }>) {
   const { data: trades, isPending: tradesPending, isError } = useTrades(caseId);
   const { data: schedule, isPending: schedulePending } = useLatestSchedule(caseId);
   const generateTrades = useGenerateTrades(caseId);
@@ -32,17 +37,21 @@ export function AmortizationPanel({ caseId }: Readonly<{ caseId: string }>) {
   const hasTrades = !!trades && trades.length > 0;
   const hasSchedule = !!schedule;
 
-  const description = hasTrades
-    ? "Trades générés à partir de l'échéancier importé."
-    : hasSchedule
-      ? "Échéancier importé, générez les trades ou réimportez un fichier corrigé."
-      : "Importez l'échéancier d'amortissement puis générez les trades.";
+  const description = !generatesTraites
+    ? hasSchedule
+      ? "Échéancier importé. Ce type de dossier ne donne pas lieu à des traites."
+      : "Importez l'échéancier d'amortissement. Ce type de dossier ne donne pas lieu à des traites."
+    : hasTrades
+      ? "Trades générés à partir de l'échéancier importé."
+      : hasSchedule
+        ? "Échéancier importé, générez les trades ou réimportez un fichier corrigé."
+        : "Importez l'échéancier d'amortissement puis générez les trades.";
 
-  const generateButton = (
+  const generateButton = generatesTraites ? (
     <Button onClick={() => generateTrades.mutate()} disabled={generateTrades.isPending}>
       {generateTrades.isPending ? "Génération…" : hasTrades ? "Régénérer les trades" : "Générer les trades"}
     </Button>
-  );
+  ) : null;
 
   return (
     <Card>
@@ -103,7 +112,9 @@ export function AmortizationPanel({ caseId }: Readonly<{ caseId: string }>) {
           <>
             <Alert>
               <CheckCircle2 />
-              <AlertTitle>Échéancier importé, trades à générer</AlertTitle>
+              <AlertTitle>
+                {generatesTraites ? "Échéancier importé, trades à générer" : "Échéancier importé"}
+              </AlertTitle>
               <AlertDescription>
                 Version {schedule.versionNumber} · {schedule.lineCount} lignes · {schedule.originalFilename} · importé le{" "}
                 {formatDate(schedule.uploadedAt)} · échéance ordinaire +{schedule.ordinaryOffsetMonths} mois, VR +
