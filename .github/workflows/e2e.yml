@@ -18,6 +18,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   e2e:
     name: Parcours par acteur
@@ -113,6 +116,30 @@ jobs:
 
       - name: Run the flows
         run: pnpm e2e
+
+      # The captures are also pushed to the `e2e-captures` branch (replaced on every
+      # run), whose README shows them by actor, so they can be reviewed on GitHub
+      # without downloading anything.
+      - name: Publish captures to the e2e-captures branch
+        if: always() && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+        run: |
+          out=$(mktemp -d)
+          mkdir -p "$out/screens" "$out/failures"
+          cp e2e-screenshots/*.png "$out/screens/" 2>/dev/null || true
+          for dir in test-results/*/; do
+            name=$(basename "$dir")
+            mkdir -p "$out/failures/$name"
+            cp "$dir"*.png "$dir"error-context.md "$out/failures/$name/" 2>/dev/null || true
+            [ -z "$(ls -A "$out/failures/$name")" ] && rmdir "$out/failures/$name"
+          done
+          node e2e/scripts/captures-readme.mjs "$out" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "${{ inputs.backend_ref || 'main' }}"
+          cd "$out"
+          git init -q -b e2e-captures
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "E2E captures of run ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" e2e-captures
 
       - name: Upload screenshots
         if: always()

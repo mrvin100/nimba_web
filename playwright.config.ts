@@ -23,6 +23,8 @@ export default defineConfig({
     locale: "fr-FR",
     timezoneId: "Africa/Conakry",
     viewport: { width: 1440, height: 900 },
+    actionTimeout: 20_000,
+    navigationTimeout: 30_000,
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },

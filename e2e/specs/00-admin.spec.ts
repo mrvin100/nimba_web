@@ -51,7 +51,7 @@ test.describe("Administrateur", () => {
     await page.goto("/admin/users");
     let first = true;
     for (const a of ACTORS) {
-      if (await page.getByText(a.email).isVisible().catch(() => false)) continue;
+      if (await page.getByRole("cell", { name: a.email }).isVisible().catch(() => false)) continue;
       await page.getByRole("button", { name: "Nouvel utilisateur" }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByLabel("Nom complet").fill(a.fullName);
@@ -61,7 +61,7 @@ test.describe("Administrateur", () => {
       first = false;
       await dialog.getByRole("button", { name: "Créer l'utilisateur" }).click();
       await expect(dialog).toBeHidden();
-      await expect(page.getByText(a.email)).toBeVisible();
+      await expect(page.getByRole("cell", { name: a.email })).toBeVisible();
     }
     await shot(page, testInfo, "admin", "liste-des-utilisateurs");
   });
