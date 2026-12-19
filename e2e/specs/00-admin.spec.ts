@@ -3,7 +3,7 @@ import path from "node:path";
 import { ensureAdmin, invitationLink } from "../support/api";
 import { ACTORS, ADMIN, PASSWORD } from "../support/env";
 import { shot } from "../support/shots";
-import { login } from "../support/ui";
+import { appears, login } from "../support/ui";
 
 /**
  * Administrateur : initialise la plateforme, règle l'identité de la banque (nom,
@@ -14,7 +14,9 @@ test.describe("Administrateur", () => {
   test("initialise la plateforme", async ({ page }, testInfo) => {
     await page.goto("/bootstrap");
     const form = page.getByText("Créez le premier administrateur de la plateforme.");
-    if (await form.isVisible().catch(() => false)) {
+    const done = page.getByText("Initialisation déjà effectuée");
+    await appears(form.or(done));
+    if (await form.isVisible()) {
       await page.getByLabel("Nom complet").fill(ADMIN.fullName);
       await page.getByLabel("Adresse e-mail").fill(ADMIN.email);
       await page.getByRole("textbox", { name: "Mot de passe", exact: true }).fill(ADMIN.password);
@@ -51,7 +53,7 @@ test.describe("Administrateur", () => {
     await page.goto("/admin/users");
     let first = true;
     for (const a of ACTORS) {
-      if (await page.getByRole("cell", { name: a.email }).isVisible().catch(() => false)) continue;
+      if (await appears(page.getByRole("cell", { name: a.email }), 3_000)) continue;
       await page.getByRole("button", { name: "Nouvel utilisateur" }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByLabel("Nom complet").fill(a.fullName);
@@ -72,7 +74,7 @@ test.describe("Administrateur", () => {
       const link = await invitationLink(a.email);
       await page.goto(new URL(link).pathname + new URL(link).search);
       const form = page.getByText("Définir votre mot de passe");
-      if (!(await form.isVisible().catch(() => false))) continue; // déjà activé lors d'un run précédent
+      if (!(await appears(form, 5_000))) continue; // déjà activé lors d'un run précédent
       await page.getByRole("textbox", { name: "Mot de passe", exact: true }).fill(PASSWORD);
       await page.getByRole("textbox", { name: "Confirmer le mot de passe" }).fill(PASSWORD);
       if (first) await shot(page, testInfo, "acteur", "activation-du-compte");

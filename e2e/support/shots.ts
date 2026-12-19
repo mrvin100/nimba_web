@@ -5,7 +5,7 @@ import path from "node:path";
 /** Every capture of the flows lands here, named by order, actor and step, so the folder reads as the process. */
 export const SHOTS_DIR = path.join(__dirname, "..", "..", "e2e-screenshots");
 
-let counter = 0;
+const counters = new Map<string, number>();
 
 /**
  * Full-page capture of the current screen, saved as `NN-actor-step.png` and attached
@@ -19,8 +19,9 @@ export async function shot(page: Page, testInfo: TestInfo, actor: string, step: 
     .first()
     .waitFor({ state: "detached", timeout: 5_000 })
     .catch(() => undefined);
-  counter += 1;
   const prefix = path.basename(testInfo.file).slice(0, 2);
+  const counter = (counters.get(prefix) ?? 0) + 1;
+  counters.set(prefix, counter);
   const name = `${prefix}-${String(counter).padStart(2, "0")}-${actor}-${step}.png`;
   mkdirSync(SHOTS_DIR, { recursive: true });
   const file = path.join(SHOTS_DIR, name);

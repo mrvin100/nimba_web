@@ -107,7 +107,10 @@ function ComboboxContent({
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
-        className="isolate z-50"
+        // Inside a modal dialog, the dialog turns pointer events off outside its own
+        // content; the list is portaled to <body>, so it has to turn them back on or
+        // a click on an option falls through to whatever lies under it.
+        className="pointer-events-auto isolate z-50"
       >
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"

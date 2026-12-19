@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Logs in through the login screen and waits to leave it. */
 export async function login(page: Page, email: string, password: string): Promise<void> {
@@ -21,4 +21,13 @@ export async function workflowAction(page: Page, label: string, comment?: string
   if (comment) await dialog.getByLabel(/Commentaire/).fill(comment);
   await dialog.getByRole("button", { name: label, exact: true }).click();
   await expect(dialog).toBeHidden();
+}
+
+/** Whether [locator] shows up within [ms] — for screens whose content depends on data still loading. */
+export async function appears(locator: Locator, ms = 10_000): Promise<boolean> {
+  return locator
+    .first()
+    .waitFor({ state: "visible", timeout: ms })
+    .then(() => true)
+    .catch(() => false);
 }

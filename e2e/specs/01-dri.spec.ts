@@ -4,7 +4,7 @@ import { asActor, ensureActors, ensureClient } from "../support/api";
 import { CLIENT, PASSWORD, actor } from "../support/env";
 import { shot } from "../support/shots";
 import { readState, writeState } from "../support/state";
-import { login, openCase } from "../support/ui";
+import { appears, login, openCase } from "../support/ui";
 
 /**
  * DRI (analyste) : crée le client dans le registre, ouvre un dossier de leasing,
@@ -27,7 +27,7 @@ test.describe("DRI", () => {
 
   test("crée le client dans le registre", async ({ page }, testInfo) => {
     await page.goto("/dri/clients");
-    if (!(await page.getByText(CLIENT.raisonSociale).first().isVisible().catch(() => false))) {
+    if (!(await appears(page.getByText(CLIENT.raisonSociale), 5_000))) {
       await page.getByRole("button", { name: "Nouveau client" }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByLabel("Matricule *").fill(CLIENT.matricule);
@@ -85,7 +85,7 @@ test.describe("DRI", () => {
     test.skip(!caseId, "Le dossier n'a pas été créé.");
     await openCase(page, "dri", caseId!, "fiche-analyse");
     const initiate = page.getByRole("button", { name: "Initier la fiche d'analyse" });
-    if (await initiate.isVisible().catch(() => false)) await initiate.click();
+    if (await appears(initiate, 5_000)) await initiate.click();
     await expect(page.getByRole("button", { name: "Publier" })).toBeVisible();
     await shot(page, testInfo, "dri", "fiche-analyse-brouillon");
     await page.getByRole("button", { name: "Publier" }).click();
