@@ -26,3 +26,18 @@ export function updateClient(id: string, input: ClientFormInput): Promise<Client
 export function updateClientMatricule(id: string, matricule: string): Promise<Client> {
   return api.put(`clients/${id}/matricule`, { json: { matricule } }).json<Client>();
 }
+
+/** The client's account numbers, oldest first. */
+export function listClientAccounts(clientId: string): Promise<string[]> {
+  return api.get(`clients/${clientId}/accounts`).json<string[]>();
+}
+
+/** Adds an account number to the client (ignored when already there); returns the updated list. */
+export function addClientAccount(clientId: string, numero: string): Promise<string[]> {
+  return api.post(`clients/${clientId}/accounts`, { json: { numero } }).json<string[]>();
+}
+
+/** Removes an account number from the client's list; returns the updated list. */
+export function removeClientAccount(clientId: string, numero: string): Promise<string[]> {
+  return api.delete(`clients/${clientId}/accounts/${encodeURIComponent(numero)}`).json<string[]>();
+}

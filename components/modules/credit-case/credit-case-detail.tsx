@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSession } from "@/components/modules/identity";
 import { isDriEditable, useWorkflowState } from "@/components/modules/workflow";
 import { ROUTES } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { formatDate, orDash } from "@/lib/format";
 import { CONTRACT_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "./schema";
 import { useCreditCase } from "./useCreditCase";
 import { EditCaseDialog } from "./edit-case-dialog";
@@ -15,7 +15,7 @@ export function DetailRow({ label, children }: { label: string; children: React.
   return (
     <div className="flex items-center justify-between gap-4 border-b py-2 last:border-b-0">
       <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="text-sm font-medium">{children}</span>
+      <span className="text-sm font-medium">{orDash(children)}</span>
     </div>
   );
 }

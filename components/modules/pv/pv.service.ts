@@ -33,3 +33,8 @@ export function finalizePv(caseId: string): Promise<Pv> {
 export function pvDocxExportPath(caseId: string): string {
   return `${env.apiBasePath}/${basePath(caseId)}/export/docx`;
 }
+
+/** The names the DCM can pick: comité or DCM members as rapporteur, comité members as président. */
+export function getPvParticipants(caseId: string): Promise<{ rapporteurs: string[]; presidents: string[] }> {
+  return api.get(`${basePath(caseId)}/participants`).json<{ rapporteurs: string[]; presidents: string[] }>();
+}

@@ -27,8 +27,12 @@ test.describe("DCM · PV et mise en place", () => {
       await generate.click();
     }
     await expect(page.getByRole("button", { name: "Finaliser le PV" })).toBeVisible();
-    await page.getByLabel("Rapporteur").fill("Mamadou Sow");
-    await page.getByLabel("Président").fill("Ibrahima Diallo");
+    // Rapporteur and président are picked among the members, not typed.
+    await page.getByLabel("Rapporteur").click();
+    await page.getByRole("option", { name: "Aïssatou Bah" }).click();
+    await page.getByLabel("Président").click();
+    await expect(page.getByRole("option", { name: "Aïssatou Bah" })).toHaveCount(0);
+    await page.getByRole("option", { name: "Ibrahima Diallo" }).click();
     await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
     await expect(page.getByRole("button", { name: "Finaliser le PV" })).toBeEnabled();
     await shot(page, testInfo, "dcm", "pv-brouillon");

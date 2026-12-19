@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useClientDossiers, DOSSIER_STATUS_LABELS } from "@/components/modules/caution";
-import { CLIENT_TYPE_LABELS, EditClientDialog, useClient } from "@/components/modules/client";
+import { CLIENT_TYPE_LABELS, ClientAccountsCard, EditClientDialog, useClient } from "@/components/modules/client";
+import { useSession } from "@/components/modules/identity";
 import { caseTypeLabel, CREDIT_CASE_STATUS_LABELS, useClientCreditCases } from "@/components/modules/credit-case";
 import { useBreadcrumbRecord } from "@/components/shared/breadcrumb-record";
 import { caseDetailPath, ROUTES } from "@/lib/constants";
-import { formatDate } from "@/lib/format";
+import { formatDate, orDash } from "@/lib/format";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -16,7 +17,7 @@ function Row({ label, children }: Readonly<{ label: string; children: React.Reac
   return (
     <div className="flex justify-between gap-4 border-b py-2 text-sm last:border-b-0">
       <span className="text-muted-foreground">{label}</span>
-      <span className="text-right font-medium">{children}</span>
+      <span className="text-right font-medium">{orDash(children)}</span>
     </div>
   );
 }
@@ -105,6 +106,8 @@ export function ClientFileView({ clientId, workspaceBase }: Readonly<{ clientId:
   const cases = useClientCreditCases(clientId);
   const cautions = useClientDossiers(clientId);
   const canOpenCautions = workspaceBase === ROUTES.DCM;
+  const session = useSession();
+  const canEditAccounts = session.hasDepartment("DRI") || session.hasDepartment("DCM");
   useBreadcrumbRecord(client?.raisonSociale);
 
   if (isPending) return <ClientFileSkeleton />;
@@ -134,6 +137,8 @@ export function ClientFileView({ clientId, workspaceBase }: Readonly<{ clientId:
           <Row label="Gestionnaire">{client.gestionnaire ?? "—"}</Row>
         </CardContent>
       </Card>
+
+      <ClientAccountsCard clientId={client.id} canEdit={canEditAccounts} />
 
       <Card>
         <CardHeader>

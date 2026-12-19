@@ -25,7 +25,15 @@ test.describe("DCM · cautions", () => {
     await page.getByRole("option", { name: new RegExp(CLIENT.raisonSociale) }).first().click();
     await dialog.getByLabel(/Bénéficiaire/).fill("Société Minière de Boké");
     await dialog.getByLabel(/Référence de l'appel d'offres/).fill("AO-2026-014");
-    await dialog.getByLabel(/Numéro de compte/).fill(CLIENT.account);
+    // The account typed on the credit dossier is now one of the client's accounts:
+    // the dialog offers it instead of asking for it again.
+    const account = dialog.getByLabel(/Numéro de compte/);
+    await expect(account).toBeEnabled();
+    if ((await account.getAttribute("role")) === "combobox") {
+      await expect(account).toContainText(CLIENT.account);
+    } else {
+      await account.fill(CLIENT.account);
+    }
     await dialog.getByLabel("Objet du marché").fill("Fourniture et transport de carburant sur le site de Kamsar");
     await shot(page, testInfo, "dcm", "nouveau-dossier-de-caution");
     await dialog.getByRole("button", { name: "Créer le dossier" }).click();
