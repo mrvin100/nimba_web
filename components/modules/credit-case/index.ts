@@ -14,12 +14,14 @@ export {
   useClientCreditCases,
   useProductRegistre,
   useCreditCase,
+  useCaseCurrency,
   useCreateCreditCase,
   useUpdateCreditCase,
   useUpdateConditionsDeBanque,
   useCaseTypes,
   creditCaseKeys,
 } from "./useCreditCase";
+export { PRODUCT_TYPE_LABELS, CONTRACT_TYPE_LABELS, CREDIT_CASE_STATUS_LABELS, caseTypeLabel } from "./schema";
 export type {
   CreditCase,
   CreditCaseSummary,

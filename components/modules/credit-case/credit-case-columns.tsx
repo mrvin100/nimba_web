@@ -3,7 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { WorkflowStatusBadge, type WorkflowStatus } from "@/components/modules/workflow";
 import { formatDate } from "@/lib/format";
-import type { CreditCaseSummary } from "./schema";
+import { caseTypeLabel, type CreditCaseSummary } from "./schema";
 import { CaseActionMenu } from "./case-action-menu";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,7 +23,11 @@ export function creditCaseColumns(statusByCaseId: Map<string, WorkflowStatus>): 
       cell: ({ row }) => <span className="font-medium">{row.original.caseNumber}</span>,
     },
     { accessorKey: "clientName", header: "Client" },
-    { accessorKey: "productType", header: "Produit" },
+    {
+      accessorKey: "productType",
+      header: "Produit",
+      cell: ({ row }) => caseTypeLabel(row.original.productType, row.original.contractType),
+    },
     {
       accessorKey: "status",
       header: "Statut",

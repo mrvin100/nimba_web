@@ -72,6 +72,11 @@ export function useCreditCase(id: string) {
   });
 }
 
+/** The dossier's currency code (e.g. GNF), from the cached case; undefined while it loads. */
+export function useCaseCurrency(id: string): string | undefined {
+  return useCreditCase(id).data?.currency;
+}
+
 /** Creates a credit case; refreshes the list and confirms with the case number. */
 export function useCreateCreditCase() {
   return useApiMutation({

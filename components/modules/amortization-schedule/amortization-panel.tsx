@@ -42,14 +42,14 @@ export function AmortizationPanel({
       ? "Échéancier importé. Ce type de dossier ne donne pas lieu à des traites."
       : "Importez l'échéancier d'amortissement. Ce type de dossier ne donne pas lieu à des traites."
     : hasTrades
-      ? "Trades générés à partir de l'échéancier importé."
+      ? "Traités générés à partir de l'échéancier importé."
       : hasSchedule
-        ? "Échéancier importé, générez les trades ou réimportez un fichier corrigé."
-        : "Importez l'échéancier d'amortissement puis générez les trades.";
+        ? "Échéancier importé, générez les traités ou réimportez un fichier corrigé."
+        : "Importez l'échéancier d'amortissement puis générez les traités.";
 
   const generateButton = generatesTraites ? (
     <Button onClick={() => generateTrades.mutate()} disabled={generateTrades.isPending}>
-      {generateTrades.isPending ? "Génération…" : hasTrades ? "Régénérer les trades" : "Générer les trades"}
+      {generateTrades.isPending ? "Génération…" : hasTrades ? "Régénérer les traités" : "Générer les traités"}
     </Button>
   ) : null;
 
@@ -73,7 +73,7 @@ export function AmortizationPanel({
         {isPending ? (
           <Skeleton className="h-40 w-full" />
         ) : isError ? (
-          <p className="text-sm text-destructive">Impossible de charger les trades. Veuillez réessayer.</p>
+          <p className="text-sm text-destructive">Impossible de charger les traités. Veuillez réessayer.</p>
         ) : hasTrades ? (
           <>
             {schedule && !schedule.tradesUpToDate && (
@@ -113,7 +113,7 @@ export function AmortizationPanel({
             <Alert>
               <CheckCircle2 />
               <AlertTitle>
-                {generatesTraites ? "Échéancier importé, trades à générer" : "Échéancier importé"}
+                {generatesTraites ? "Échéancier importé, traités à générer" : "Échéancier importé"}
               </AlertTitle>
               <AlertDescription>
                 Version {schedule.versionNumber} · {schedule.lineCount} lignes · {schedule.originalFilename} · importé le{" "}

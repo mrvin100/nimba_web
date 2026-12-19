@@ -51,7 +51,7 @@ export function TradesTable({ caseId, trades }: { caseId: string; trades: Trade[
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <p className="text-sm text-muted-foreground">
-          {trades.length} trade{trades.length > 1 ? "s" : ""} généré{trades.length > 1 ? "s" : ""}
+          {trades.length} traité{trades.length > 1 ? "s" : ""} généré{trades.length > 1 ? "s" : ""}
         </p>
         <div className="flex flex-wrap items-end gap-2">
           <div className="space-y-1">
@@ -80,7 +80,7 @@ export function TradesTable({ caseId, trades }: { caseId: string; trades: Trade[
           </Button>
         </div>
       </div>
-      <DataTable columns={tradeColumns} data={trades} emptyMessage="Aucun trade." />
+      <DataTable columns={tradeColumns} data={trades} emptyMessage="Aucun traité." />
     </div>
   );
 }

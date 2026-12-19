@@ -33,7 +33,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const DOSSIER_STATUS_LABELS: Record<string, string> = {
   EN_ATTENTE_AMORTISSEMENT: "En attente d'amortissement",
-  TRADES_GENERES: "Trades générés",
+  TRADES_GENERES: "Traités générés",
 };
 
 const departmentChartConfig = {

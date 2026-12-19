@@ -45,11 +45,25 @@ jobs:
       - name: Checkout web
         uses: actions/checkout@v4
 
+      # A pull request runs against the backend branch of the same name when one
+      # exists (the two halves of a change are tested together), else main.
+      - name: Pick backend ref
+        id: backend
+        env:
+          INPUT_REF: ${{ inputs.backend_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          ref="${INPUT_REF:-}"
+          if [ -z "$ref" ] && [ -n "$HEAD_REF" ] && git ls-remote --exit-code --heads https://github.com/mrvin100/nimba_app.git "$HEAD_REF" >/dev/null 2>&1; then
+            ref="$HEAD_REF"
+          fi
+          echo "ref=${ref:-main}" >> "$GITHUB_OUTPUT"
+
       - name: Checkout backend
         uses: actions/checkout@v4
         with:
           repository: mrvin100/nimba_app
-          ref: ${{ inputs.backend_ref || 'main' }}
+          ref: ${{ steps.backend.outputs.ref }}
           path: backend
 
       # No credential is written in this file: each run draws random ones for the
@@ -140,7 +154,7 @@ jobs:
             cp "$dir"*.png "$dir"error-context.md "$out/failures/$name/" 2>/dev/null || true
             [ -z "$(ls -A "$out/failures/$name")" ] && rmdir "$out/failures/$name"
           done
-          node e2e/scripts/captures-readme.mjs "$out" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "${{ inputs.backend_ref || 'main' }}"
+          node e2e/scripts/captures-readme.mjs "$out" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "${{ steps.backend.outputs.ref }}"
           cd "$out"
           git init -q -b e2e-captures
           git config user.name "github-actions[bot]"

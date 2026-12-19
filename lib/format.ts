@@ -7,7 +7,9 @@ const dateMedium = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 const dateLong = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
 const dateTime = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "medium" });
 const dateTimeLong = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
-const amount = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+const amount = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+const percent = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 });
+const millions = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 
 /** Formats an ISO date (yyyy-MM-dd or full ISO); returns a dash when absent. */
 export function formatDate(value: string | null | undefined, style: "medium" | "long" = "medium"): string {
@@ -25,15 +27,32 @@ export function formatDateTime(value: string | null | undefined, style: "short" 
   return (style === "long" ? dateTimeLong : dateTime).format(new Date(value));
 }
 
-/** Formats a decimal amount with French grouping (e.g. 539 571 123); returns a dash when absent. */
-export function formatAmount(value: number | null | undefined): string {
-  if (value === null || value === undefined) return "—";
-  return amount.format(value);
+/**
+ * Formats an amount rounded to the unit, thousands grouped with a regular
+ * non-breaking space (the narrow one Intl emits reads as no space at all on
+ * screen), followed by its currency when given: 539 571 123 GNF. Returns a
+ * dash when absent, without the currency.
+ */
+export function formatAmount(value: number | null | undefined, currency?: string | null): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  const digits = amount.format(Math.round(value)).replace(/[\u202F\u00A0]/g, "\u00A0");
+  return currency ? `${digits}\u00A0${currency}` : digits;
 }
 
 /** Formats an amount followed by its currency code (e.g. 539 571 123 GNF). */
-export function formatMoney(value: number, currency: string): string {
-  return `${formatAmount(value)} ${currency}`;
+export function formatMoney(value: number | null | undefined, currency: string | null | undefined): string {
+  return formatAmount(value, currency);
+}
+
+/** Formats an amount in millions for chart axes (e.g. 2,5 M). */
+export function formatMillions(value: number): string {
+  return `${millions.format(value / 1_000_000)}\u00A0M`;
+}
+
+/** Formats a percentage (e.g. 9,5 %); returns a dash alone when absent. */
+export function formatPercent(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  return `${percent.format(value)}\u00A0%`;
 }
 
 /** Formats a byte count in the largest unit that keeps it readable (e.g. 3.2 Mo). */

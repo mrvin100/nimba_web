@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Send, TriangleAlert, XCircle } from "lucide-react";
 import { DEPARTMENT_LABELS } from "@/components/modules/identity";
 import { useWorkflowAction, useWorkflowState } from "./useWorkflow";
 import { WorkflowStatusBadge } from "./workflow-status-badge";
 import { WorkflowTimeline } from "./workflow-timeline";
-import { WORKFLOW_REVIEW_DEPARTMENT, type WorkflowActionType } from "./schema";
+import { WORKFLOW_REVIEW_DEPARTMENT, type WorkflowActionType, type WorkflowStatus } from "./schema";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,6 +36,9 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+
+/** The DCM and DRC stages: their verdict is given from the FA review, never from this panel. */
+const IN_REVIEW = new Set<WorkflowStatus>(["EN_REVUE_DCM", "EN_REVUE_DRC"]);
 
 /** APPROVE (comment optional) / REQUEST_CHANGES / REQUEST_COMPLETION (comment required). */
 function CommentActionDialog({
@@ -209,7 +213,29 @@ export function WorkflowReviewPanel({ caseId }: Readonly<{ caseId: string }>) {
         {state.hint && (
           <Alert>
             <TriangleAlert />
-            <AlertDescription>{state.hint}</AlertDescription>
+            <AlertDescription>
+              {(state.missingItems ?? []).length > 0 ? (
+                <div className="space-y-1">
+                  <p>
+                    {state.status === "EN_VERIFICATION_DCM"
+                      ? "Avant l'envoi au comité, il manque :"
+                      : "Avant de soumettre le dossier, il manque :"}
+                  </p>
+                  <ul className="list-disc pl-5">
+                    {(state.missingItems ?? []).map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p>{state.hint}</p>
+              )}
+              {IN_REVIEW.has(state.status) && (
+                <Button asChild size="sm" className="mt-3">
+                  <Link href="?tab=fiche-analyse">Ouvrir la fiche d&apos;analyse</Link>
+                </Button>
+              )}
+            </AlertDescription>
           </Alert>
         )}
 

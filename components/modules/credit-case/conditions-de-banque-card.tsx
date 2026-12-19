@@ -2,16 +2,12 @@
 
 import { useSession } from "@/components/modules/identity";
 import { isDriEditable, useWorkflowState } from "@/components/modules/workflow";
-import { formatAmount } from "@/lib/format";
+import { formatAmount, formatPercent } from "@/lib/format";
 import { DetailRow } from "./credit-case-detail";
 import { EditConditionsDeBanqueDialog } from "./edit-conditions-de-banque-dialog";
 import { useCreditCase } from "./useCreditCase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-
-function formatPercent(value: number | null): string {
-  return value === null ? "—" : `${value} %`;
-}
 
 /**
  * Bank-set financing terms reused across the FA, the PV and the FMP — captured
@@ -62,7 +58,7 @@ export function ConditionsDeBanqueCard({ caseId }: Readonly<{ caseId: string }>)
         <DetailRow label="Frais divers">
           {conditions.fraisDivers.length === 0
             ? "—"
-            : conditions.fraisDivers.map((frais) => `${frais.label} (${formatAmount(frais.montant)})`).join(" · ")}
+            : conditions.fraisDivers.map((frais) => `${frais.label} (${formatAmount(frais.montant, data.currency)})`).join(" · ")}
         </DetailRow>
       </CardContent>
     </Card>

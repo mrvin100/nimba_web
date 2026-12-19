@@ -10,6 +10,28 @@ export type ContractType = (typeof CONTRACT_TYPES)[number];
 
 export type CreditCaseStatus = "EN_ATTENTE_AMORTISSEMENT" | "TRADES_GENERES";
 
+/** Business labels for the codes above — never show the raw enum on screen. */
+export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
+  LEASING: "Leasing",
+  MC2_MUFFA: "MC2 / MUFFA",
+};
+
+export const CONTRACT_TYPE_LABELS: Record<ContractType, string> = {
+  AVEC_CONTRAT: "Avec contrat",
+  SANS_CONTRAT: "Sans contrat",
+};
+
+export const CREDIT_CASE_STATUS_LABELS: Record<CreditCaseStatus, string> = {
+  EN_ATTENTE_AMORTISSEMENT: "En attente du tableau d'amortissement",
+  TRADES_GENERES: "Traités générés",
+};
+
+/** The dossier type as one label, e.g. "Leasing avec contrat" or "MC2 / MUFFA". */
+export function caseTypeLabel(productType: ProductType, contractType: ContractType | null | undefined): string {
+  const product = PRODUCT_TYPE_LABELS[productType] ?? productType;
+  return contractType ? `${product} ${CONTRACT_TYPE_LABELS[contractType].toLowerCase()}` : product;
+}
+
 /** Document kinds that constitute a dossier (mirrors the backend enum). */
 export type DocumentKind = "TA" | "FA" | "PV" | "FMP" | "NOTIFICATION";
 export type ScheduleFormat = "LEASING" | "CORE_BANKING";

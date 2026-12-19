@@ -3,7 +3,7 @@
 import Link from "next/link";
 // Direct file import, not the credit-case barrel — see fa-bound-section.tsx's note.
 import { useCreditCase } from "@/components/modules/credit-case/useCreditCase";
-import { formatAmount } from "@/lib/format";
+import { formatAmount, formatPercent } from "@/lib/format";
 import type { FaSectionKey, ScheduleSummary } from "./schema";
 
 /**
@@ -36,11 +36,11 @@ export function FaComputedSection({
   const conditions = creditCase?.conditionsDeBanque;
   return (
     <div className="space-y-1 text-sm">
-      <p>Taux d&apos;intérêt : {conditions?.tauxInteretPct ?? "—"} %</p>
-      <p>Besoin de financement : {formatAmount(taSummary?.loanAmount)}</p>
-      <p>Intérêts sur la durée : {formatAmount(taSummary?.totalInteret)}</p>
-      <p>Frais d&apos;études : {conditions?.fraisEtudesPct ?? "—"} %</p>
-      <p>Valeur résiduelle : {formatAmount(taSummary?.valeurResiduelle)}</p>
+      <p>Taux d&apos;intérêt : {formatPercent(conditions?.tauxInteretPct)}</p>
+      <p>Besoin de financement : {formatAmount(taSummary?.loanAmount, creditCase?.currency)}</p>
+      <p>Intérêts sur la durée : {formatAmount(taSummary?.totalInteret, creditCase?.currency)}</p>
+      <p>Frais d&apos;études : {formatPercent(conditions?.fraisEtudesPct)}</p>
+      <p>Valeur résiduelle : {formatAmount(taSummary?.valeurResiduelle, creditCase?.currency)}</p>
     </div>
   );
 }
