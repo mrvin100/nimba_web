@@ -1,0 +1,108 @@
+import { expect, test } from "@playwright/test";
+import path from "node:path";
+import { asActor, ensureActors, ensureClient } from "../support/api";
+import { CLIENT, PASSWORD, actor } from "../support/env";
+import { shot } from "../support/shots";
+import { readState, writeState } from "../support/state";
+import { login, openCase } from "../support/ui";
+
+/**
+ * DRI (analyste) : crée le client dans le registre, ouvre un dossier de leasing,
+ * importe le tableau d'amortissement, génère les traités, initie et publie la fiche
+ * d'analyse, puis soumet le dossier à la revue DCM.
+ */
+test.describe.serial("DRI", () => {
+  test.beforeAll(async () => {
+    await ensureActors();
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await login(page, actor("dri").email, PASSWORD);
+  });
+
+  test("voit son espace de travail", async ({ page }, testInfo) => {
+    await page.goto("/dri");
+    await shot(page, testInfo, "dri", "espace-de-travail");
+  });
+
+  test("crée le client dans le registre", async ({ page }, testInfo) => {
+    await page.goto("/dri/clients");
+    if (!(await page.getByText(CLIENT.raisonSociale).first().isVisible().catch(() => false))) {
+      await page.getByRole("button", { name: "Nouveau client" }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByLabel("Matricule *").fill(CLIENT.matricule);
+      await dialog.getByLabel("Raison sociale *").fill(CLIENT.raisonSociale);
+      await dialog.getByLabel("Agence").fill(CLIENT.agence);
+      await shot(page, testInfo, "dri", "nouveau-client");
+      await dialog.getByRole("button", { name: "Créer le client" }).click();
+      await expect(dialog).toBeHidden();
+    }
+    await expect(page.getByText(CLIENT.raisonSociale).first()).toBeVisible();
+    await shot(page, testInfo, "dri", "registre-des-clients");
+  });
+
+  test("ouvre un dossier de leasing", async ({ page }, testInfo) => {
+    await ensureClient();
+    await page.goto("/dri");
+    await page.getByRole("button", { name: "Nouveau dossier" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByPlaceholder("Rechercher par nom ou matricule").fill("OC ET");
+    await page.getByRole("option", { name: new RegExp(CLIENT.raisonSociale) }).first().click();
+    await dialog.locator("#caseType").click();
+    await page.getByRole("option", { name: "Leasing (avec contrat)" }).click();
+    const currency = dialog.getByLabel("Devise");
+    if (!(await currency.inputValue())) await currency.fill("GNF");
+    await dialog.getByLabel("N° de compte du client").fill(CLIENT.account);
+    await shot(page, testInfo, "dri", "nouveau-dossier");
+    await dialog.getByRole("button", { name: "Créer le dossier" }).click();
+    await expect(page).toHaveURL(/\/dri\/dossiers\/[0-9a-f-]{36}/);
+    const caseId = page.url().match(/dossiers\/([0-9a-f-]{36})/)![1];
+    writeState({ caseId });
+    await shot(page, testInfo, "dri", "dossier-cree");
+  });
+
+  test("importe le tableau d'amortissement et génère les traités", async ({ page }, testInfo) => {
+    const { caseId } = readState();
+    test.skip(!caseId, "Le dossier n'a pas été créé à l'étape précédente.");
+    await openCase(page, "dri", caseId!, "amortissement");
+    await page.getByRole("tab", { name: /Échéancier/ }).click();
+    await page.locator('input[type="file"]').setInputFiles(path.join(__dirname, "..", "fixtures", "echeancier-oc-et-freres.csv"));
+    await page.getByRole("button", { name: "Prévisualiser" }).click();
+    const preview = page.getByRole("dialog");
+    await expect(preview.getByText("Aperçu de l'échéancier")).toBeVisible();
+    await shot(page, testInfo, "dri", "apercu-du-tableau-amortissement");
+    await preview.getByRole("button", { name: "Importer définitivement" }).click();
+    await expect(preview).toBeHidden();
+    await page.getByRole("button", { name: "Générer les trades" }).click();
+    await expect(page.getByRole("button", { name: "Régénérer les trades" })).toBeVisible();
+    await shot(page, testInfo, "dri", "traites-generes");
+    await page.getByRole("tab", { name: /Vue d'ensemble/ }).click();
+    await shot(page, testInfo, "dri", "vue-ensemble-du-financement");
+  });
+
+  test("initie et publie la fiche d'analyse", async ({ page }, testInfo) => {
+    const { caseId } = readState();
+    test.skip(!caseId, "Le dossier n'a pas été créé.");
+    await openCase(page, "dri", caseId!, "fiche-analyse");
+    const initiate = page.getByRole("button", { name: "Initier la fiche d'analyse" });
+    if (await initiate.isVisible().catch(() => false)) await initiate.click();
+    await expect(page.getByRole("button", { name: "Publier" })).toBeVisible();
+    await shot(page, testInfo, "dri", "fiche-analyse-brouillon");
+    await page.getByRole("button", { name: "Publier" }).click();
+    await expect(page.getByText(/Publiée/)).toBeVisible();
+    await shot(page, testInfo, "dri", "fiche-analyse-publiee");
+  });
+
+  test("soumet le dossier à la revue DCM", async ({ page }, testInfo) => {
+    const { caseId } = readState();
+    test.skip(!caseId, "Le dossier n'a pas été créé.");
+    await openCase(page, "dri", caseId!);
+    await shot(page, testInfo, "dri", "dossier-avant-soumission");
+    await page.getByRole("button", { name: "Soumettre à la revue" }).click();
+    await expect(page.getByText(/En attente de la direction|revue DCM/i).first()).toBeVisible();
+    const dri = await asActor("dri");
+    const status = (await (await dri.get(`credit-cases/${caseId}/workflow`)).json()).status;
+    expect(status).toBe("EN_REVUE_DCM");
+    await shot(page, testInfo, "dri", "dossier-soumis");
+  });
+});

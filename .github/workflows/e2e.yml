@@ -1,0 +1,127 @@
+name: E2E flows
+
+# Runs the whole dossier circuit in a real browser, one spec per actor in
+# execution order (admin → DRI → DCM → DRC → DCM → comité → DCM), against the
+# backend's main branch (or the ref given when started by hand). Every screen is
+# captured; the captures, the HTML report and the server logs are uploaded as
+# artifacts.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: Backend branch, tag or commit to test against
+        default: main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Parcours par acteur
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: nimba
+          POSTGRES_USER: nimba
+          POSTGRES_PASSWORD: nimba
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nimba -d nimba"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ["1025:1025", "8025:8025"]
+
+    env:
+      APP_FRONTEND_BASE_URL: http://localhost:3000
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+      BACKEND_ORIGIN: http://localhost:8080
+      E2E_BASE_URL: http://localhost:3000
+      E2E_API_URL: http://localhost:8080/api/v1
+      E2E_MAILPIT_URL: http://localhost:8025
+
+    steps:
+      - name: Checkout web
+        uses: actions/checkout@v4
+
+      - name: Checkout backend
+        uses: actions/checkout@v4
+        with:
+          repository: mrvin100/nimba_app
+          ref: ${{ inputs.backend_ref || 'main' }}
+          path: backend
+
+      - name: Start MinIO (logo, avatars, attachments)
+        run: |
+          docker run -d --name minio -p 9000:9000 \
+            -e MINIO_ROOT_USER=nimba -e MINIO_ROOT_PASSWORD=nimba-secret \
+            minio/minio server /data
+          for i in $(seq 1 30); do curl -sf http://localhost:9000/minio/health/live && break; sleep 2; done
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and start the API
+        working-directory: backend
+        run: |
+          chmod +x ./gradlew
+          ./gradlew bootJar --no-daemon
+          JAR=$(find build/libs -name '*.jar' ! -name '*-plain.jar' | head -1)
+          nohup java -jar "$JAR" > "$GITHUB_WORKSPACE/api.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/actuator/health && break; sleep 3; done
+          curl -sf http://localhost:8080/actuator/health
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Build and start the web app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          nohup pnpm start > web.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/login > /dev/null && break; sleep 2; done
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run the flows
+        run: pnpm e2e
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: e2e-screenshots/
+          if-no-files-found: ignore
+
+      - name: Upload report and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            playwright-report/
+            test-results/
+            api.log
+            web.log
+          if-no-files-found: ignore
