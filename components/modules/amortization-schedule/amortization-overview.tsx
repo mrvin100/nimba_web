@@ -41,6 +41,12 @@ const chartConfig = {
   paidCapital: { label: "Capital remboursé", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
+/** Before the credit is set up the chart is the planned schedule, so nothing reads as already repaid. */
+const plannedChartConfig = {
+  remainingCapital: { label: "Capital restant prévu", color: "var(--chart-1)" },
+  paidCapital: { label: "Capital amorti prévu", color: "var(--chart-2)" },
+} satisfies ChartConfig;
+
 const STATUS_LABELS: Record<PaymentStatus, string> = {
   PAYE: "Payé",
   EN_COURS: "En cours",
@@ -79,6 +85,7 @@ export function AmortizationOverview({ caseId }: Readonly<{ caseId: string }>) {
   const currency = useCreditCase(caseId).data?.currency ?? "GNF";
   const { data: fmp } = useFmp(caseId);
   const setUp = !!fmp;
+  const config = setUp ? chartConfig : plannedChartConfig;
 
   if (isPending) {
     // Mirror the loaded layout (two cards + chart) so nothing jumps on arrival.
@@ -219,7 +226,7 @@ export function AmortizationOverview({ caseId }: Readonly<{ caseId: string }>) {
           </div>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={chartConfig} className="h-72 w-full">
+          <ChartContainer config={config} className="h-72 w-full">
             <LineChart data={overview.chart} margin={{ left: 12, right: 12 }}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="period" tickLine={false} axisLine={false} tickMargin={8} />
@@ -248,12 +255,12 @@ export function AmortizationOverview({ caseId }: Readonly<{ caseId: string }>) {
                     labelFormatter={(_, payload) => {
                       const point = payload?.[0]?.payload as Overview["chart"][number] | undefined;
                       if (!point) return null;
-                      return `Période ${point.period}${point.date ? ` · ${formatDate(point.date)}` : ""} · ${point.paidPercentage} % remboursé`;
+                      return `Période ${point.period}${point.date ? ` · ${formatDate(point.date)}` : ""} · ${point.paidPercentage} % ${setUp ? "remboursé" : "amorti"}`;
                     }}
                     formatter={(value, name) => (
                       <div className="flex w-full items-center justify-between gap-4">
                         <span className="text-muted-foreground">
-                          {chartConfig[name as keyof typeof chartConfig]?.label ?? name}
+                          {config[name as keyof typeof config]?.label ?? name}
                         </span>
                         <span className="font-medium tabular-nums">{money(Number(value))}</span>
                       </div>
