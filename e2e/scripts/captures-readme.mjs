@@ -14,6 +14,7 @@ const TITLES = {
   "05": "Comité de crédit",
   "06": "DCM · PV et mise en place",
   "07": "DCM · cautions",
+  "08": "DRI · dossier complet",
 };
 
 const shots = existsSync(path.join(outDir, "screens")) ? readdirSync(path.join(outDir, "screens")).filter((f) => f.endsWith(".png")).sort() : [];
