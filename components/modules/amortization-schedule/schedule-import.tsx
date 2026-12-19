@@ -29,6 +29,18 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const ACCEPTED_FILES = [
+  ".csv",
+  ".txt",
+  ".xlsx",
+  ".xls",
+  "text/csv",
+  "text/plain",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-excel",
+].join(",");
 
 const OFFSET_FIELDS = [
   { name: "ordinaryOffsetMonths", label: "Décalage échéance ordinaire (mois)" },
@@ -37,12 +49,15 @@ const OFFSET_FIELDS = [
 ] as const;
 
 /**
- * The upload workflow: choose a CSV, preview it (parse + consistency, no
+ * The upload workflow: choose a file (a CSV or text export from Excel, or the
+ * workbook itself), preview it (parse + consistency, no
  * persistence), then import it definitively. What follows an import (generate
  * the trades, regenerate after a re-import) is the panel's business — it reads
  * the resulting state from the server, so nothing here survives a refresh nor
  * needs to. Errors from both the preview (200, valid:false) and a rejected
- * upload (422) are shown in the same place.
+ * upload (422) are shown in the same place. For a workbook with several sheets,
+ * the preview shows which one was read and lets the user pick another; the
+ * chosen sheet is the one imported.
  */
 export function ScheduleImport({ caseId, onUploaded }: { caseId: string; onUploaded?: () => void }) {
   const [file, setFile] = useState<File | null>(null);
@@ -50,6 +65,7 @@ export function ScheduleImport({ caseId, onUploaded }: { caseId: string; onUploa
   const [previewOpen, setPreviewOpen] = useState(false);
   const [errors, setErrors] = useState<ScheduleError[]>([]);
   const [offsets, setOffsets] = useState<OffsetsInput>(DEFAULT_OFFSETS);
+  const [sheet, setSheet] = useState<string | undefined>(undefined);
 
   const previewMutation = usePreviewSchedule(caseId);
   const uploadMutation = useUploadSchedule(caseId);
@@ -59,14 +75,17 @@ export function ScheduleImport({ caseId, onUploaded }: { caseId: string; onUploa
     setPreview(null);
     setPreviewOpen(false);
     setErrors([]);
+    setSheet(undefined);
   }
 
-  function onPreview() {
+  function runPreview(chosenSheet?: string) {
     if (!file) return;
-    previewMutation.mutate(file, {
+    previewMutation.mutate({ file, sheet: chosenSheet }, {
       onSuccess: (result) => {
         setPreview(result);
         setErrors(result.errors);
+        // Keep the sheet the backend actually read, so the import reads the same one.
+        setSheet(result.source?.sheet ?? undefined);
         setPreviewOpen(true);
       },
       onError: () => {
@@ -84,7 +103,7 @@ export function ScheduleImport({ caseId, onUploaded }: { caseId: string; onUploa
       return;
     }
     uploadMutation.mutate(
-      { file, offsets: parsed.data },
+      { file, offsets: parsed.data, sheet },
       {
         onSuccess: () => {
           // The panel re-renders from the refreshed server state ("imported,
@@ -108,17 +127,23 @@ export function ScheduleImport({ caseId, onUploaded }: { caseId: string; onUploa
         <Info />
         <AlertTitle>Import de l&apos;échéancier</AlertTitle>
         <AlertDescription>
-          Depuis Excel : <strong>Fichier → Enregistrer sous → CSV UTF-8 (délimité par des virgules)</strong>. Le
-          point-virgule, la virgule et la tabulation sont acceptés, ainsi que l&apos;ancien format{" "}
-          <strong>CSV (délimité par des virgules)</strong> des versions d&apos;Excel qui n&apos;ont pas d&apos;option
-          UTF-8. L&apos;aperçu vérifie le format avant l&apos;import définitif, puis vous générez les trades.
+          Déposez le classeur Excel lui-même (<strong>.xlsx</strong> ou <strong>.xls</strong>) ou un export de{" "}
+          <strong>Fichier → Enregistrer sous</strong> : CSV UTF-8, CSV (séparateur point-virgule ou virgule),
+          CSV Macintosh, CSV MS-DOS, Texte (séparateur tabulation) ou Texte Unicode, d&apos;Excel 2013 à aujourd&apos;hui.
+          L&apos;encodage et le séparateur sont détectés seuls. L&apos;aperçu vérifie le format avant l&apos;import
+          définitif, puis vous générez les trades.
         </AlertDescription>
       </Alert>
 
-      <FileDropzone file={file} onFile={onFileSelect} accept=".csv,.txt,text/csv,text/plain" hint="Fichier .csv de l'échéancier" />
+      <FileDropzone
+        file={file}
+        onFile={onFileSelect}
+        accept={ACCEPTED_FILES}
+        hint="Fichier de l'échéancier (.xlsx, .xls, .csv, .txt)"
+      />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={onPreview} disabled={!file || previewMutation.isPending}>
+        <Button onClick={() => runPreview()} disabled={!file || previewMutation.isPending}>
           <Upload />
           {previewMutation.isPending ? "Analyse…" : "Prévisualiser"}
         </Button>
@@ -169,6 +194,51 @@ export function ScheduleImport({ caseId, onUploaded }: { caseId: string; onUploa
                   : `${errors.length} erreur${errors.length > 1 ? "s" : ""} à corriger avant l'import. Corrigez le fichier puis prévisualisez à nouveau.`}
               </DialogDescription>
             </DialogHeader>
+
+            {preview.source && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                <span>
+                  Format : <span className="text-foreground">{preview.source.format}</span>
+                </span>
+                {preview.source.encoding && (
+                  <span>
+                    Encodage : <span className="text-foreground">{preview.source.encoding}</span>
+                  </span>
+                )}
+                {preview.source.delimiter && (
+                  <span>
+                    Séparateur : <span className="text-foreground">{preview.source.delimiter}</span>
+                  </span>
+                )}
+                {preview.source.sheets.length > 1 ? (
+                  <span className="flex items-center gap-2">
+                    <Label htmlFor="schedule-sheet">Feuille :</Label>
+                    <Select
+                      value={preview.source.sheet ?? undefined}
+                      onValueChange={(value) => runPreview(value)}
+                      disabled={previewMutation.isPending}
+                    >
+                      <SelectTrigger id="schedule-sheet" size="sm" className="min-w-40">
+                        <SelectValue placeholder="Choisir une feuille" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {preview.source.sheets.map((name) => (
+                          <SelectItem key={name} value={name}>
+                            {name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </span>
+                ) : (
+                  preview.source.sheet && (
+                    <span>
+                      Feuille : <span className="text-foreground">{preview.source.sheet}</span>
+                    </span>
+                  )
+                )}
+              </div>
+            )}
 
             <div className="min-w-0 flex-1 space-y-4 overflow-y-auto">
               {errors.length > 0 && <ScheduleErrors errors={errors} />}

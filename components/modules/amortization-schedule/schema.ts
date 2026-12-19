@@ -25,12 +25,26 @@ export interface ScheduleError {
   message: string;
 }
 
+/**
+ * How the backend read the file: its format ("CSV", "Classeur Excel (.xlsx)"…),
+ * and for a CSV/text export its encoding and delimiter, for a workbook the sheet
+ * read among all of its sheets.
+ */
+export interface ScheduleSource {
+  format: string;
+  encoding: string | null;
+  delimiter: string | null;
+  sheet: string | null;
+  sheets: string[];
+}
+
 /** Response of the non-persisting preview (always 200 unless the file is unreadable). */
 export interface PreviewResponse {
   valid: boolean;
   lines: PreviewLine[];
   errors: ScheduleError[];
   totalLoyerTtcExcludingVr: number;
+  source?: ScheduleSource | null;
 }
 
 /** Result of a definitive upload (201). */
