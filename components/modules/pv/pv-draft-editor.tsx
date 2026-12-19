@@ -7,7 +7,7 @@ import { Lock } from "lucide-react";
 import { getErrorMessage } from "@/lib/api-error";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { PvDebatFields } from "./pv-debat-fields";
-import { useFinalizePv, useUpdatePvDraft } from "./usePv";
+import { useFinalizePv, usePvParticipants, useUpdatePvDraft } from "./usePv";
 import { updatePvDraftSchema, type Pv, type UpdatePvDraftInput } from "./schema";
 import {
   AlertDialog,
@@ -23,6 +23,41 @@ import {
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+/**
+ * A name picked among the people who can hold the role. A name saved earlier
+ * that is no longer on the list stays selectable, so opening an old draft
+ * never drops it.
+ */
+function PersonSelect({
+  id,
+  value,
+  names,
+  onChange,
+  invalid,
+  placeholder,
+}: Readonly<{ id: string; value: string; names: string[]; onChange: (value: string) => void; invalid: boolean; placeholder: string }>) {
+  const options = value && !names.includes(value) ? [value, ...names] : names;
+  return (
+    <Select value={value || undefined} onValueChange={onChange}>
+      <SelectTrigger id={id} className="w-full" aria-invalid={invalid}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.length === 0 ? (
+          <div className="px-2 py-1.5 text-sm text-muted-foreground">Aucun membre disponible</div>
+        ) : (
+          options.map((name) => (
+            <SelectItem key={name} value={name}>
+              {name}
+            </SelectItem>
+          ))
+        )}
+      </SelectContent>
+    </Select>
+  );
+}
 
 function toFormValues(pv: Pv): UpdatePvDraftInput {
   return {
@@ -42,6 +77,7 @@ export function PvDraftEditor({ caseId, pv }: Readonly<{ caseId: string; pv: Pv 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const update = useUpdatePvDraft(caseId);
   const finalize = useFinalizePv(caseId);
+  const { data: participants } = usePvParticipants(caseId);
   const form = useForm<UpdatePvDraftInput>({
     resolver: zodResolver(updatePvDraftSchema),
     values: toFormValues(pv),
@@ -75,7 +111,14 @@ export function PvDraftEditor({ caseId, pv }: Readonly<{ caseId: string; pv: Pv 
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor={field.name}>Rapporteur</FieldLabel>
-                  <Input {...field} value={field.value ?? ""} id={field.name} aria-invalid={fieldState.invalid} />
+                  <PersonSelect
+                    id={field.name}
+                    value={field.value ?? ""}
+                    names={participants?.rapporteurs ?? []}
+                    onChange={field.onChange}
+                    invalid={fieldState.invalid}
+                    placeholder="Membre du comité ou de la DCM"
+                  />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}
@@ -86,7 +129,14 @@ export function PvDraftEditor({ caseId, pv }: Readonly<{ caseId: string; pv: Pv 
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor={field.name}>Président</FieldLabel>
-                  <Input {...field} value={field.value ?? ""} id={field.name} aria-invalid={fieldState.invalid} />
+                  <PersonSelect
+                    id={field.name}
+                    value={field.value ?? ""}
+                    names={participants?.presidents ?? []}
+                    onChange={field.onChange}
+                    invalid={fieldState.invalid}
+                    placeholder="Membre du comité"
+                  />
                   {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </Field>
               )}

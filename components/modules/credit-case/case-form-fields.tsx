@@ -1,7 +1,7 @@
 "use client";
 
 import { Controller, useWatch, type UseFormReturn } from "react-hook-form";
-import { ClientPicker } from "@/components/modules/client";
+import { ClientAccountField, ClientPicker } from "@/components/modules/client";
 import { ROUTES } from "@/lib/constants";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -24,7 +24,7 @@ function caseTypeKey(productType: ProductType, contractType: ContractType | null
 export function CaseFormFields({ form }: { form: UseFormReturn<CaseFormInput> }) {
   const { control, setValue } = form;
   const { data: caseTypes, isPending: typesPending } = useCaseTypes();
-  const [productType, contractType] = useWatch({ control, name: ["productType", "contractType"] });
+  const [productType, contractType, clientId] = useWatch({ control, name: ["productType", "contractType", "clientId"] });
   const selectedKey = caseTypeKey(productType, contractType ?? null);
 
   function onCaseTypeChange(value: string) {
@@ -83,12 +83,13 @@ export function CaseFormFields({ form }: { form: UseFormReturn<CaseFormInput> })
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor={field.name}>N° de compte du client</FieldLabel>
-            <Input
-              {...field}
-              value={field.value ?? ""}
+            <ClientAccountField
               id={field.name}
-              aria-invalid={fieldState.invalid}
-              autoComplete="off"
+              clientId={clientId}
+              value={field.value ?? ""}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              invalid={fieldState.invalid}
               placeholder="Imprimé sur les traités (optionnel)"
             />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

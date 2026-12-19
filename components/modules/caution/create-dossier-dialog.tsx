@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Plus } from "lucide-react";
-import { ClientPicker } from "@/components/modules/client";
+import { ClientAccountField, ClientPicker } from "@/components/modules/client";
 import { getErrorMessage } from "@/lib/api-error";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { ROUTES } from "@/lib/constants";
@@ -58,6 +58,7 @@ export function CreateDossierDialog() {
     mode: "onTouched",
     defaultValues: { clientId: "", sequence: "", beneficiaire: "", referenceAppelOffres: "", numeroCompte: "", objetMarche: "" },
   });
+  const clientId = useWatch({ control: form.control, name: "clientId" });
 
   function onOpenChange(next: boolean) {
     if (next) {
@@ -188,7 +189,14 @@ export function CreateDossierDialog() {
                       Numéro de compte
                       <RequiredMark />
                     </FieldLabel>
-                    <Input {...field} id={field.name} aria-invalid={fieldState.invalid} aria-required />
+                    <ClientAccountField
+                      id={field.name}
+                      clientId={clientId}
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      invalid={fieldState.invalid}
+                    />
                     <FieldDescription>Le compte sur lequel cette demande de caution est adossée.</FieldDescription>
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>

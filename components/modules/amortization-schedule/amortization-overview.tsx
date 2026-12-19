@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, XAxis, YAxis } from "recharts";
 import { ArrowDown, ArrowUp, ArrowUpDown, CalendarClock, ChevronsUpDown, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatAmount, formatDate, formatMillions, formatMoney } from "@/lib/format";
+import { formatAmount, formatDate, formatMillions, formatMoney, orDash } from "@/lib/format";
 import { useCreditCase } from "@/components/modules/credit-case";
 import { useAmortizationOverview, useAmortizationTable } from "./useAmortizationSchedule";
 import type {
@@ -30,6 +30,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pager } from "@/components/shared/pager";
 import { Progress } from "@/components/ui/progress";
+// Direct file import, not the fmp barrel: that barrel reaches credit-case, which imports this module.
+import { useFmp } from "@/components/modules/fmp/useFmp";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -57,7 +59,7 @@ function SummaryRow({ label, children }: { label: string; children: React.ReactN
   return (
     <div className="flex items-center justify-between gap-4 border-b py-1.5 text-sm last:border-b-0">
       <span className="text-muted-foreground">{label}</span>
-      <span className="font-medium tabular-nums">{children}</span>
+      <span className="font-medium tabular-nums">{orDash(children)}</span>
     </div>
   );
 }
@@ -67,12 +69,16 @@ function SummaryRow({ label, children }: { label: string; children: React.ReactN
  * situation cards, the progression chart (remaining vs repaid capital, with the
  * "today" marker), and the detailed table behind a collapsible loaded lazily.
  * The section hides itself while no schedule has been imported — every figure
- * shown comes from the backend, nothing is recomputed here.
+ * shown comes from the backend, nothing is recomputed here. Until the credit is
+ * set up (its fiche de mise en place exists), nothing has been repaid: the
+ * section shows the planned schedule only, without payments or progression.
  */
 export function AmortizationOverview({ caseId }: Readonly<{ caseId: string }>) {
   const [range, setRange] = useState<OverviewRange>({});
   const { data: overview, isPending } = useAmortizationOverview(caseId, range);
   const currency = useCreditCase(caseId).data?.currency ?? "GNF";
+  const { data: fmp } = useFmp(caseId);
+  const setUp = !!fmp;
 
   if (isPending) {
     // Mirror the loaded layout (two cards + chart) so nothing jumps on arrival.
@@ -103,40 +109,60 @@ export function AmortizationOverview({ caseId }: Readonly<{ caseId: string }>) {
           </CardHeader>
           <CardContent>
             <SummaryRow label="Montant financé">{money(overview.summary.loanAmount)}</SummaryRow>
-            <SummaryRow label="Montant remboursé">{money(overview.summary.paidPrincipal)}</SummaryRow>
-            <SummaryRow label="Capital restant">{money(overview.summary.remainingPrincipal)}</SummaryRow>
+            {setUp && <SummaryRow label="Montant remboursé">{money(overview.summary.paidPrincipal)}</SummaryRow>}
+            {setUp && <SummaryRow label="Capital restant">{money(overview.summary.remainingPrincipal)}</SummaryRow>}
             <SummaryRow label="Durée">{overview.summary.durationMonths} mois</SummaryRow>
-            <SummaryRow label="Prochaine échéance">
-              {overview.summary.nextPaymentDate ? formatDate(overview.summary.nextPaymentDate) : "—"}
-            </SummaryRow>
-            <SummaryRow label="Montant de l'échéance">{money(overview.summary.nextPaymentAmount)}</SummaryRow>
+            {setUp && (
+              <SummaryRow label="Prochaine échéance">
+                {overview.summary.nextPaymentDate ? formatDate(overview.summary.nextPaymentDate) : "—"}
+              </SummaryRow>
+            )}
+            {setUp && <SummaryRow label="Montant de l'échéance">{money(overview.summary.nextPaymentAmount)}</SummaryRow>}
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <CalendarClock className="size-4" />
-              Situation au {formatDate(overview.timeline.today)}
-            </CardTitle>
-            <CardDescription>Calculée par le backend à la date du jour</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <SummaryRow label="Paiements effectués">{overview.status.completedPayments}</SummaryRow>
-              <SummaryRow label="Paiements restants">{overview.status.remainingPayments}</SummaryRow>
-              <SummaryRow label="Intérêts cumulés">{money(overview.summary.interestPaid)}</SummaryRow>
-              <SummaryRow label="Capital restant">{money(overview.summary.remainingPrincipal)}</SummaryRow>
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Progression</span>
-                <span className="font-medium tabular-nums">{overview.status.completion} %</span>
+        {setUp ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CalendarClock className="size-4" />
+                Situation au {formatDate(overview.timeline.today)}
+              </CardTitle>
+              <CardDescription>Calculée par le backend à la date du jour</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div>
+                <SummaryRow label="Paiements effectués">{overview.status.completedPayments}</SummaryRow>
+                <SummaryRow label="Paiements restants">{overview.status.remainingPayments}</SummaryRow>
+                <SummaryRow label="Intérêts cumulés">{money(overview.summary.interestPaid)}</SummaryRow>
+                <SummaryRow label="Capital restant">{money(overview.summary.remainingPrincipal)}</SummaryRow>
               </div>
-              <Progress value={Math.min(100, overview.status.completion)} />
-            </div>
-          </CardContent>
-        </Card>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Progression</span>
+                  <span className="font-medium tabular-nums">{overview.status.completion} %</span>
+                </div>
+                <Progress value={Math.min(100, overview.status.completion)} />
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CalendarClock className="size-4" />
+                Suivi du remboursement
+              </CardTitle>
+              <CardDescription>Pas encore commencé</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Le suivi des paiements s&apos;affiche une fois le crédit mis en place, quand la fiche de mise en place est
+                générée. D&apos;ici là, le tableau ci-dessous montre l&apos;échéancier prévu.
+              </p>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       <Card>
@@ -148,9 +174,15 @@ export function AmortizationOverview({ caseId }: Readonly<{ caseId: string }>) {
                 Progression du capital
               </CardTitle>
               <CardDescription>
-                Période {overview.timeline.currentPeriod} sur{" "}
-                {overview.timeline.currentPeriod + overview.timeline.remainingPeriods}, la zone ombrée couvre les
-                échéances déjà remboursées ({overview.status.completion} % au {formatDate(overview.timeline.today)})
+                {setUp ? (
+                  <>
+                    Période {overview.timeline.currentPeriod} sur{" "}
+                    {overview.timeline.currentPeriod + overview.timeline.remainingPeriods}, la zone ombrée couvre les
+                    échéances déjà remboursées ({overview.status.completion} % au {formatDate(overview.timeline.today)})
+                  </>
+                ) : (
+                  <>Amortissement prévu sur {overview.summary.durationMonths} échéances</>
+                )}
               </CardDescription>
             </div>
             <div className="flex items-end gap-2">
@@ -193,7 +225,8 @@ export function AmortizationOverview({ caseId }: Readonly<{ caseId: string }>) {
               <XAxis dataKey="period" tickLine={false} axisLine={false} tickMargin={8} />
               {/* Shaded band = the settled portion as of today (bounds clamped to
                   the visible range when a date filter narrows the chart). */}
-              {overview.chart.length > 0 &&
+              {setUp &&
+                overview.chart.length > 0 &&
                 overview.timeline.currentPeriod > overview.chart[0].period && (
                   <ReferenceArea
                     x1={overview.chart[0].period}
@@ -228,12 +261,14 @@ export function AmortizationOverview({ caseId }: Readonly<{ caseId: string }>) {
                   />
                 }
               />
-              <ReferenceLine
-                x={overview.timeline.currentPeriod}
-                stroke="var(--foreground)"
-                strokeDasharray="4 4"
-                label={{ value: "Aujourd'hui", position: "top", fontSize: 11 }}
-              />
+              {setUp && (
+                <ReferenceLine
+                  x={overview.timeline.currentPeriod}
+                  stroke="var(--foreground)"
+                  strokeDasharray="4 4"
+                  label={{ value: "Aujourd'hui", position: "top", fontSize: 11 }}
+                />
+              )}
               <Line
                 dataKey="remainingCapital"
                 type="monotone"

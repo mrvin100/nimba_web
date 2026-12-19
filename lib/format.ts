@@ -55,6 +55,16 @@ export function formatPercent(value: number | null | undefined): string {
   return `${percent.format(value)}\u00A0%`;
 }
 
+/**
+ * A value to display, or the dash every empty field shows: null, undefined,
+ * false and blank strings all read "—", so an empty field never shows as a gap.
+ */
+export function orDash<T>(value: T): Exclude<T, null | undefined | false> | "—" {
+  if (value === null || value === undefined || value === false) return "—";
+  if (typeof value === "string" && value.trim() === "") return "—";
+  return value as Exclude<T, null | undefined | false>;
+}
+
 /** Formats a byte count in the largest unit that keeps it readable (e.g. 3.2 Mo). */
 export function formatBytes(bytes: number): string {
   const units = ["o", "Ko", "Mo", "Go"];

@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApiMutation } from "@/lib/mutation";
 import { QUERY_SCOPES } from "@/lib/query-keys";
-import { createPv, finalizePv, getPv, updatePvDraft } from "./pv.service";
+import { createPv, finalizePv, getPv, getPvParticipants, updatePvDraft } from "./pv.service";
 import type { CreatePvInput, UpdatePvDraftInput } from "./schema";
 
 export const pvKeys = {
@@ -16,6 +16,14 @@ export function usePv(caseId: string) {
   return useQuery({
     queryKey: pvKeys.detail(caseId),
     queryFn: () => getPv(caseId).catch(() => null),
+  });
+}
+
+/** Who can be named rapporteur and président on the case's PV. */
+export function usePvParticipants(caseId: string) {
+  return useQuery({
+    queryKey: [...pvKeys.detail(caseId), "participants"],
+    queryFn: () => getPvParticipants(caseId),
   });
 }
 
