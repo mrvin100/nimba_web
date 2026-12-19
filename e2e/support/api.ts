@@ -1,0 +1,171 @@
+import { request, type APIRequestContext } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { ACTORS, ADMIN, API_URL, CLIENT, MAILPIT_URL, PASSWORD, WEB_ORIGIN, actor } from "./env";
+import { readState, writeState } from "./state";
+
+/**
+ * Direct API access used to put the data a spec needs in place (accounts, client,
+ * dossier at a given stage), so every actor's screens can be checked even when an
+ * earlier actor's UI flow failed. The screens themselves are always driven through
+ * the browser.
+ */
+async function session(email: string, password: string): Promise<APIRequestContext> {
+  const ctx = await request.newContext({
+    baseURL: API_URL.endsWith("/") ? API_URL : `${API_URL}/`,
+    extraHTTPHeaders: { Origin: WEB_ORIGIN },
+  });
+  const res = await ctx.post("auth/login", { data: { email, password } });
+  if (!res.ok()) throw new Error(`Login ${email} failed: ${res.status()} ${await res.text()}`);
+  return ctx;
+}
+
+export const asAdmin = () => session(ADMIN.email, ADMIN.password);
+export const asActor = (key: string) => session(actor(key).email, PASSWORD);
+
+async function anonymous(): Promise<APIRequestContext> {
+  return request.newContext({
+    baseURL: API_URL.endsWith("/") ? API_URL : `${API_URL}/`,
+    extraHTTPHeaders: { Origin: WEB_ORIGIN },
+  });
+}
+
+/** Creates the first admin through the API when the bootstrap screen has not been run. */
+export async function ensureAdmin(): Promise<void> {
+  const ctx = await anonymous();
+  const status = await (await ctx.get("auth/bootstrap")).json();
+  if (status.available) {
+    const res = await ctx.post("auth/bootstrap", { data: ADMIN });
+    if (!res.ok()) throw new Error(`Bootstrap failed: ${res.status()} ${await res.text()}`);
+  }
+  await ctx.dispose();
+}
+
+/** The set-password link of the newest invitation e-mail sent to [email], read from Mailpit. */
+export async function invitationLink(email: string): Promise<string> {
+  const ctx = await request.newContext();
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const search = await ctx.get(`${MAILPIT_URL}/api/v1/search`, { params: { query: `to:"${email}"` } });
+    if (search.ok()) {
+      const { messages } = await search.json();
+      if (messages?.length) {
+        const message = await (await ctx.get(`${MAILPIT_URL}/api/v1/message/${messages[0].ID}`)).json();
+        const body = `${message.HTML ?? ""}\n${message.Text ?? ""}`;
+        const match = body.match(/https?:\/\/[^\s"'<>]*set-password\?token=[A-Za-z0-9]+/);
+        if (match) {
+          await ctx.dispose();
+          return match[0];
+        }
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  await ctx.dispose();
+  throw new Error(`No invitation e-mail found for ${email}`);
+}
+
+function tokenOf(link: string): string {
+  return new URL(link).searchParams.get("token") ?? "";
+}
+
+/** Makes sure every actor account exists and can log in, inviting and activating any that is missing. */
+export async function ensureActors(): Promise<void> {
+  await ensureAdmin();
+  const admin = await asAdmin();
+  const existing: { email: string; pending: boolean }[] = (await (await admin.get("admin/users", { params: { size: 100 } })).json())
+    .content ?? [];
+  for (const a of ACTORS) {
+    const user = existing.find((u) => u.email === a.email);
+    if (!user) {
+      const res = await admin.post("admin/users", {
+        data: { fullName: a.fullName, email: a.email, admin: false, memberships: [{ department: a.department, role: a.role }] },
+      });
+      if (!res.ok()) throw new Error(`Create ${a.email} failed: ${res.status()} ${await res.text()}`);
+    }
+    if (!user || user.pending) {
+      const anon = await anonymous();
+      const res = await anon.post("auth/set-password", { data: { token: tokenOf(await invitationLink(a.email)), password: PASSWORD } });
+      if (!res.ok()) throw new Error(`Activate ${a.email} failed: ${res.status()} ${await res.text()}`);
+      await anon.dispose();
+    }
+  }
+  await admin.dispose();
+}
+
+/** The reference client, created through the API if the DRI screen did not create it. */
+export async function ensureClient(): Promise<string> {
+  const dri = await asActor("dri");
+  const page = await (await dri.get("clients", { params: { size: 100 } })).json();
+  const found = (page.content ?? page).find((c: { matricule: string }) => c.matricule === CLIENT.matricule);
+  if (found) return found.id;
+  const res = await dri.post("clients", {
+    data: { matricule: CLIENT.matricule, type: "ENTREPRISE", raisonSociale: CLIENT.raisonSociale, agence: CLIENT.agence },
+  });
+  if (!res.ok()) throw new Error(`Create client failed: ${res.status()} ${await res.text()}`);
+  return (await res.json()).id;
+}
+
+type Stage = "SUBMITTED" | "EN_REVUE_DRC" | "EN_VERIFICATION_DCM" | "PRET_POUR_COMITE" | "APPROUVE";
+const ORDER = ["BROUILLON", "EN_REVUE_DCM", "EN_REVUE_DRC", "EN_VERIFICATION_DCM", "PRET_POUR_COMITE", "APPROUVE"];
+
+async function workflowStatus(caseId: string): Promise<string | null> {
+  const dri = await asActor("dri");
+  const res = await dri.get(`credit-cases/${caseId}/workflow`);
+  return res.ok() ? (await res.json()).status : null;
+}
+
+async function act(key: string, caseId: string, action: string): Promise<void> {
+  const ctx = await asActor(key);
+  const res = await ctx.post(`credit-cases/${caseId}/workflow/actions`, { data: { action } });
+  if (!res.ok()) throw new Error(`${key} ${action} failed: ${res.status()} ${await res.text()}`);
+}
+
+/** A complete dossier (TA imported, traités generated, FA published) created through the API. */
+async function createConstitutedCase(): Promise<string> {
+  const clientId = await ensureClient();
+  const dri = await asActor("dri");
+  const created = await dri.post("credit-cases", {
+    data: { clientId, productType: "LEASING", contractType: "AVEC_CONTRAT", currency: "GNF", accountNumber: CLIENT.account },
+  });
+  if (!created.ok()) throw new Error(`Create case failed: ${created.status()} ${await created.text()}`);
+  const caseId = (await created.json()).id;
+  const csv = readFileSync(path.join(__dirname, "..", "fixtures", "echeancier-oc-et-freres.csv"));
+  const upload = await dri.post(`credit-cases/${caseId}/amortization-schedule`, {
+    multipart: { file: { name: "echeancier-oc-et-freres.csv", mimeType: "text/csv", buffer: csv } },
+  });
+  if (!upload.ok()) throw new Error(`TA upload failed: ${upload.status()} ${await upload.text()}`);
+  await dri.post(`credit-cases/${caseId}/amortization-schedule/trades`);
+  await dri.post(`credit-cases/${caseId}/analysis-sheet`);
+  await dri.post(`credit-cases/${caseId}/analysis-sheet/publish`);
+  return caseId;
+}
+
+/**
+ * Returns a dossier that has reached at least [stage]: the one the previous specs
+ * worked on when it is there, else a fresh dossier driven to that stage through the
+ * API (recorded as the current dossier, so the next specs follow it).
+ */
+export async function ensureCaseAt(stage: Stage): Promise<string> {
+  await ensureActors();
+  const target = stage === "SUBMITTED" ? "EN_REVUE_DCM" : stage;
+  const state = readState();
+  if (state.caseId) {
+    const status = await workflowStatus(state.caseId);
+    if (status === target) return state.caseId;
+  }
+  const caseId = await createConstitutedCase();
+  const steps: [string, string, string][] = [
+    ["BROUILLON", "dri", "SUBMIT"],
+    ["EN_REVUE_DCM", "dcm", "APPROVE"],
+    ["EN_REVUE_DRC", "drc", "APPROVE"],
+    ["EN_VERIFICATION_DCM", "dcm", "SEND_TO_COMITE"],
+    ["PRET_POUR_COMITE", "exco1", "APPROVE"],
+  ];
+  for (const [from, key, action] of steps) {
+    if (ORDER.indexOf(from) >= ORDER.indexOf(target)) break;
+    await act(key, caseId, action);
+    if (from === "PRET_POUR_COMITE") await act("exco2", caseId, "APPROVE");
+  }
+  writeState({ ...state, caseId, fallback: true });
+  return caseId;
+}

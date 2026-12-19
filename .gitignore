@@ -41,3 +41,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright end-to-end flows
+/test-results/
+/playwright-report/
+/e2e-screenshots/
+/e2e/.state.json

@@ -1,0 +1,30 @@
+import { test } from "@playwright/test";
+import { ensureCaseAt } from "../support/api";
+import { PASSWORD, actor } from "../support/env";
+import { reviewAndApprove } from "../support/review";
+import { shot } from "../support/shots";
+import { login, openCase } from "../support/ui";
+
+/** DCM : reçoit le dossier soumis dans sa file, le relit et l'approuve pour la DRC. */
+test.describe("DCM · revue", () => {
+  let caseId: string;
+
+  test.beforeAll(async () => {
+    caseId = await ensureCaseAt("SUBMITTED");
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await login(page, actor("dcm").email, PASSWORD);
+  });
+
+  test("trouve le dossier dans sa file", async ({ page }, testInfo) => {
+    await page.goto("/dcm");
+    await shot(page, testInfo, "dcm", "file-des-dossiers");
+    await openCase(page, "dcm", caseId);
+    await shot(page, testInfo, "dcm", "dossier-recu");
+  });
+
+  test("relit la fiche d'analyse et approuve", async ({ page }, testInfo) => {
+    await reviewAndApprove(page, testInfo, "dcm", "dcm", caseId, "APPROUVE", "EN_REVUE_DRC");
+  });
+});

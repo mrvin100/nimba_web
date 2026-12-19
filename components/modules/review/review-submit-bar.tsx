@@ -75,8 +75,9 @@ export function ReviewSubmitBar({
             <DialogHeader>
               <DialogTitle>Terminer la revue</DialogTitle>
               <DialogDescription>
-                Vos {pendingComments > 0 ? `${pendingComments} commentaires en attente seront publiés et ` : ""}
-                le dossier suivra le verdict choisi.
+                {pendingComments > 0
+                  ? `${pendingComments === 1 ? "Votre commentaire en attente sera publié" : `Vos ${pendingComments} commentaires en attente seront publiés`} et le dossier suivra le verdict choisi.`
+                  : "Le dossier suivra le verdict choisi."}
               </DialogDescription>
             </DialogHeader>
             <RadioGroup value={verdict ?? ""} onValueChange={(value) => setVerdict(value as ReviewVerdict)}>
