@@ -4,7 +4,7 @@ import { expect, type Page } from "@playwright/test";
 export async function login(page: Page, email: string, password: string): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByLabel("Mot de passe").fill(password);
+  await page.getByRole("textbox", { name: "Mot de passe", exact: true }).fill(password);
   await page.getByRole("button", { name: /se connecter|connexion/i }).click();
   await expect(page).not.toHaveURL(/\/login/);
 }

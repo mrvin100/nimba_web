@@ -5,7 +5,7 @@ import { shot } from "../support/shots";
 import { login, openCase } from "../support/ui";
 
 /** DCM : après l'approbation du comité, génère et finalise le PV, puis génère la fiche de mise en place. */
-test.describe.serial("DCM · PV et mise en place", () => {
+test.describe("DCM · PV et mise en place", () => {
   let caseId: string;
 
   test.beforeAll(async () => {

@@ -6,7 +6,7 @@ import { shot } from "../support/shots";
 import { login, openCase } from "../support/ui";
 
 /** DRC : analyse le dossier approuvé par la DCM et donne un avis favorable. */
-test.describe.serial("DRC · analyse des risques", () => {
+test.describe("DRC · analyse des risques", () => {
   let caseId: string;
 
   test.beforeAll(async () => {

@@ -6,7 +6,7 @@ import { shot } from "../support/shots";
 import { login, openCase } from "../support/ui";
 
 /** DCM : vérifie le dossier après l'avis de la DRC et l'envoie au comité. */
-test.describe.serial("DCM · envoi au comité", () => {
+test.describe("DCM · envoi au comité", () => {
   let caseId: string;
 
   test.beforeAll(async () => {

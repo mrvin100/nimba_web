@@ -11,7 +11,7 @@ import { login, openCase } from "../support/ui";
  * importe le tableau d'amortissement, génère les traités, initie et publie la fiche
  * d'analyse, puis soumet le dossier à la revue DCM.
  */
-test.describe.serial("DRI", () => {
+test.describe("DRI", () => {
   test.beforeAll(async () => {
     await ensureActors();
   });

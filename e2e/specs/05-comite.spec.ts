@@ -6,7 +6,7 @@ import { shot } from "../support/shots";
 import { login, openCase, workflowAction } from "../support/ui";
 
 /** Comité (EXCO) : deux membres distincts approuvent ; le dossier passe alors à « Approuvé ». */
-test.describe.serial("Comité de crédit", () => {
+test.describe("Comité de crédit", () => {
   let caseId: string;
 
   test.beforeAll(async () => {

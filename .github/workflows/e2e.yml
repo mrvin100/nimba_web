@@ -58,13 +58,13 @@ jobs:
           ref: ${{ inputs.backend_ref || 'main' }}
           path: backend
 
-      # minio/minio is no longer published on Docker Hub: use MinIO's own registry,
-      # with a maintained community build as fallback. Only the logo, avatar and
+      # minio/minio is no longer published on Docker Hub: use the maintained
+      # community build, MinIO's own registry as fallback. Only the logo, avatar and
       # attachment screens need it, so a failure here does not stop the run.
       - name: Start MinIO (logo, avatars, attachments)
         continue-on-error: true
         run: |
-          for image in quay.io/minio/minio:latest pgsty/minio:latest; do
+          for image in pgsty/minio:latest quay.io/minio/minio:latest; do
             docker run -d --name minio -p 9000:9000 \
               -e MINIO_ROOT_USER=nimba -e MINIO_ROOT_PASSWORD=nimba-secret \
               "$image" server /data && break

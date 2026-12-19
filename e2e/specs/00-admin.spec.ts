@@ -10,14 +10,14 @@ import { login } from "../support/ui";
  * expéditeur, logo Afriland), crée un compte par acteur, puis chaque acteur active
  * son compte depuis le lien reçu par e-mail.
  */
-test.describe.serial("Administrateur", () => {
+test.describe("Administrateur", () => {
   test("initialise la plateforme", async ({ page }, testInfo) => {
     await page.goto("/bootstrap");
     const form = page.getByText("Créez le premier administrateur de la plateforme.");
     if (await form.isVisible().catch(() => false)) {
       await page.getByLabel("Nom complet").fill(ADMIN.fullName);
       await page.getByLabel("Adresse e-mail").fill(ADMIN.email);
-      await page.getByLabel("Mot de passe", { exact: true }).fill(ADMIN.password);
+      await page.getByRole("textbox", { name: "Mot de passe", exact: true }).fill(ADMIN.password);
       await shot(page, testInfo, "admin", "initialisation");
       await page.getByRole("button", { name: "Créer l'administrateur" }).click();
       await expect(page).not.toHaveURL(/\/bootstrap$/);
@@ -73,8 +73,8 @@ test.describe.serial("Administrateur", () => {
       await page.goto(new URL(link).pathname + new URL(link).search);
       const form = page.getByText("Définir votre mot de passe");
       if (!(await form.isVisible().catch(() => false))) continue; // déjà activé lors d'un run précédent
-      await page.getByLabel("Mot de passe", { exact: true }).fill(PASSWORD);
-      await page.getByLabel("Confirmer le mot de passe").fill(PASSWORD);
+      await page.getByRole("textbox", { name: "Mot de passe", exact: true }).fill(PASSWORD);
+      await page.getByRole("textbox", { name: "Confirmer le mot de passe" }).fill(PASSWORD);
       if (first) await shot(page, testInfo, "acteur", "activation-du-compte");
       first = false;
       await page.getByRole("button", { name: "Définir le mot de passe" }).click();

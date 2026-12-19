@@ -6,7 +6,7 @@ import { shot } from "../support/shots";
 import { login, openCase } from "../support/ui";
 
 /** DCM : reçoit le dossier soumis dans sa file, le relit et l'approuve pour la DRC. */
-test.describe.serial("DCM · revue", () => {
+test.describe("DCM · revue", () => {
   let caseId: string;
 
   test.beforeAll(async () => {

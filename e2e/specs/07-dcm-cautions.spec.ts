@@ -6,7 +6,7 @@ import { writeState, readState } from "../support/state";
 import { login } from "../support/ui";
 
 /** DCM : ouvre un dossier de caution pour un appel d'offres et prépare ses documents. */
-test.describe.serial("DCM · cautions", () => {
+test.describe("DCM · cautions", () => {
   test.beforeAll(async () => {
     await ensureActors();
     await ensureClient();
