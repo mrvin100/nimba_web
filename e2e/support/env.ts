@@ -3,8 +3,18 @@ export const API_URL = process.env.E2E_API_URL ?? "http://localhost:8080/api/v1"
 export const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? "http://localhost:8025";
 export const WEB_ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://localhost:3000").origin;
 
-export const ADMIN = { fullName: "Administrateur Nimba", email: "admin@nimba.test", password: "Admin-Nimba-2026" };
-export const PASSWORD = "Nimba-Test-2026";
+/**
+ * The accounts' passwords come from the environment, never from the code: the CI
+ * derives fresh ones for each run, and a local run sets its own.
+ */
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Set ${name} before running the end-to-end flows (see playwright.config.ts).`);
+  return value;
+}
+
+export const ADMIN = { fullName: "Administrateur Nimba", email: "admin@nimba.test", password: requiredEnv("E2E_ADMIN_PASSWORD") };
+export const PASSWORD = requiredEnv("E2E_PASSWORD");
 
 export type Actor = { key: string; fullName: string; email: string; department: "DRI" | "DCM" | "DRC" | "COMITE"; role: "MANAGER" | "MEMBER" };
 
