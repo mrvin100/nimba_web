@@ -4,7 +4,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApiMutation } from "@/lib/mutation";
 import { queryKeys } from "@/lib/query-keys";
 import { usePagedQuery } from "@/lib/use-paged-query";
-import { createClient, getClient, listClients, updateClient, updateClientMatricule } from "./client.service";
+import {
+  addClientAccount,
+  createClient,
+  getClient,
+  listClientAccounts,
+  listClients,
+  removeClientAccount,
+  updateClient,
+  updateClientMatricule,
+} from "./client.service";
 import type { ClientFormInput } from "./schema";
 
 export const clientKeys = queryKeys("client");
@@ -62,5 +71,36 @@ export function useUpdateClientMatricule(id: string) {
     onSuccess: (data) => {
       queryClient.setQueryData(clientKeys.detail(id), data);
     },
+  });
+}
+
+/** The client's account numbers (server state); idle until a client is chosen. */
+export function useClientAccounts(clientId: string | null | undefined) {
+  return useQuery({
+    queryKey: [...clientKeys.detail(clientId ?? ""), "accounts"],
+    queryFn: () => listClientAccounts(clientId!),
+    enabled: !!clientId,
+  });
+}
+
+/** Adds an account number to the client; refreshes its list. */
+export function useAddClientAccount(clientId: string) {
+  const queryClient = useQueryClient();
+  return useApiMutation({
+    mutationFn: (numero: string) => addClientAccount(clientId, numero),
+    successToast: "Compte ajouté",
+    errorToast: true,
+    onSuccess: (accounts) => queryClient.setQueryData([...clientKeys.detail(clientId), "accounts"], accounts),
+  });
+}
+
+/** Removes an account number from the client; refreshes its list. */
+export function useRemoveClientAccount(clientId: string) {
+  const queryClient = useQueryClient();
+  return useApiMutation({
+    mutationFn: (numero: string) => removeClientAccount(clientId, numero),
+    successToast: "Compte retiré",
+    errorToast: true,
+    onSuccess: (accounts) => queryClient.setQueryData([...clientKeys.detail(clientId), "accounts"], accounts),
   });
 }

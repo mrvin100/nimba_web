@@ -2,7 +2,7 @@
 
 import { GUARANTEE_KIND_LABELS } from "@/components/modules/guarantee";
 import { useCaseCurrency } from "@/components/modules/credit-case";
-import { formatAmount, formatDate, formatPercent } from "@/lib/format";
+import { formatAmount, formatDate, formatPercent, orDash } from "@/lib/format";
 import type { Fmp } from "./schema";
 
 const VISA_ROLES = ["DRI", "DCM", "DRC", "DJR", "DER", "EXCO"] as const;
@@ -11,7 +11,7 @@ function Row({ label, children }: Readonly<{ label: string; children: React.Reac
   return (
     <div className="flex items-center justify-between gap-4 border-b py-2 last:border-b-0">
       <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="text-sm font-medium">{children}</span>
+      <span className="text-sm font-medium">{orDash(children)}</span>
     </div>
   );
 }
