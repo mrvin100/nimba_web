@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { ensureCaseAt } from "../support/api";
 import { PASSWORD, actor } from "../support/env";
 import { reviewAndApprove } from "../support/review";
@@ -21,6 +21,8 @@ test.describe("DCM · revue", () => {
     await page.goto("/dcm");
     await shot(page, testInfo, "dcm", "file-des-dossiers");
     await openCase(page, "dcm", caseId);
+    // The panel sends the reviewer to the FA: the verdict is given there and nowhere else.
+    await expect(page.getByRole("link", { name: "Ouvrir la fiche d'analyse" })).toBeVisible();
     await shot(page, testInfo, "dcm", "dossier-recu");
   });
 

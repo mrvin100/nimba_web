@@ -1,7 +1,8 @@
 "use client";
 
 import { GUARANTEE_KIND_LABELS } from "@/components/modules/guarantee";
-import { formatAmount, formatDate } from "@/lib/format";
+import { useCaseCurrency } from "@/components/modules/credit-case";
+import { formatAmount, formatDate, formatPercent } from "@/lib/format";
 import type { Fmp } from "./schema";
 
 const VISA_ROLES = ["DRI", "DCM", "DRC", "DJR", "DER", "EXCO"] as const;
@@ -27,6 +28,7 @@ function parseFraisDivers(json: string | null): { label: string; montant: number
  */
 export function FmpView({ fmp }: Readonly<{ fmp: Fmp }>) {
   const fraisDivers = parseFraisDivers(fmp.conditionsDeBanque.fraisDivers);
+  const currency = useCaseCurrency(fmp.creditCaseId);
 
   return (
     <div className="space-y-6">
@@ -48,11 +50,11 @@ export function FmpView({ fmp }: Readonly<{ fmp: Fmp }>) {
 
       <div>
         <p className="mb-1 text-sm font-medium">Décision du comité : articulation des financements</p>
-        <Row label="Montant financé">{formatAmount(fmp.articulation.loanAmount)}</Row>
+        <Row label="Montant financé">{formatAmount(fmp.articulation.loanAmount, currency)}</Row>
         <Row label="Durée">{fmp.articulation.durationMonths} échéances</Row>
-        <Row label="1er loyer TTC">{formatAmount(fmp.articulation.premierLoyerTtc)}</Row>
-        <Row label="Loyer mensuel HT">{formatAmount(fmp.articulation.loyerMensuelHt)}</Row>
-        <Row label="Valeur résiduelle">{formatAmount(fmp.articulation.valeurResiduelle)}</Row>
+        <Row label="1er loyer TTC">{formatAmount(fmp.articulation.premierLoyerTtc, currency)}</Row>
+        <Row label="Loyer mensuel HT">{formatAmount(fmp.articulation.loyerMensuelHt, currency)}</Row>
+        <Row label="Valeur résiduelle">{formatAmount(fmp.articulation.valeurResiduelle, currency)}</Row>
       </div>
 
       <div>
@@ -70,13 +72,13 @@ export function FmpView({ fmp }: Readonly<{ fmp: Fmp }>) {
 
       <div>
         <p className="mb-1 text-sm font-medium">Conditions de banque</p>
-        <Row label="Taux d'intérêt">{fmp.conditionsDeBanque.tauxInteretPct ?? "—"} %</Row>
-        <Row label="Frais de mise en place">{fmp.conditionsDeBanque.fraisMiseEnPlacePct ?? "—"} %</Row>
-        <Row label="Commission d'engagement">{fmp.conditionsDeBanque.comEngagementPct ?? "—"} %</Row>
-        <Row label="Frais d'études">{fmp.conditionsDeBanque.fraisEtudesPct ?? "—"} %</Row>
-        <Row label="Valeur résiduelle">{fmp.conditionsDeBanque.valeurResiduellePct ?? "—"} %</Row>
+        <Row label="Taux d'intérêt">{formatPercent(fmp.conditionsDeBanque.tauxInteretPct)}</Row>
+        <Row label="Frais de mise en place">{formatPercent(fmp.conditionsDeBanque.fraisMiseEnPlacePct)}</Row>
+        <Row label="Commission d'engagement">{formatPercent(fmp.conditionsDeBanque.comEngagementPct)}</Row>
+        <Row label="Frais d'études">{formatPercent(fmp.conditionsDeBanque.fraisEtudesPct)}</Row>
+        <Row label="Valeur résiduelle">{formatPercent(fmp.conditionsDeBanque.valeurResiduellePct)}</Row>
         <Row label="Frais divers">
-          {fraisDivers.length === 0 ? "—" : fraisDivers.map((frais) => `${frais.label} (${formatAmount(frais.montant)})`).join(" · ")}
+          {fraisDivers.length === 0 ? "—" : fraisDivers.map((frais) => `${frais.label} (${formatAmount(frais.montant, currency)})`).join(" · ")}
         </Row>
       </div>
 

@@ -107,6 +107,8 @@ export interface WorkflowState {
   comiteApprovalsRequired: number;
   /** A short explanation when the caller's expected action is blocked (e.g. FA not published). */
   hint: string | null;
+  /** What the dossier still lacks before it can be submitted or sent to the comité (empty when complete). */
+  missingItems: string[];
   timeline: WorkflowEvent[];
 }
 

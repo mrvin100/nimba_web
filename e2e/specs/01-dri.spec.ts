@@ -73,12 +73,40 @@ test.describe("DRI", () => {
     await shot(page, testInfo, "dri", "apercu-du-tableau-amortissement");
     await preview.getByRole("button", { name: "Importer définitivement" }).click();
     await expect(preview).toBeHidden();
-    await page.getByRole("button", { name: "Générer les trades" }).click();
-    await expect(page.getByText("Trades générés à partir de l'échéancier importé.")).toBeVisible();
+    await page.getByRole("button", { name: "Générer les traités" }).click();
+    await expect(page.getByText("Traités générés à partir de l'échéancier importé.")).toBeVisible();
     await page.getByRole("button", { name: /Voir les traités générés/ }).click();
     await shot(page, testInfo, "dri", "traites-generes");
     await page.getByRole("tab", { name: /Vue d'ensemble/ }).click();
     await shot(page, testInfo, "dri", "vue-ensemble-du-financement");
+  });
+
+  test("renseigne les conditions de banque et la garantie", async ({ page }, testInfo) => {
+    const { caseId } = readState();
+    test.skip(!caseId, "Le dossier n'a pas été créé.");
+    await openCase(page, "dri", caseId!);
+    // The workflow panel lists what the dossier still lacks before it can be submitted.
+    await expect(page.getByText("Avant de soumettre le dossier, il manque :")).toBeVisible();
+    await shot(page, testInfo, "dri", "dossier-incomplet");
+
+    const conditionsCard = page.locator('[data-slot="card"]', { hasText: "Conditions de banque" }).first();
+    await conditionsCard.getByRole("button", { name: "Modifier" }).click();
+    const conditions = page.getByRole("dialog");
+    await conditions.getByLabel("Taux d'intérêt (%)").fill("9.5");
+    await conditions.getByLabel("Frais de mise en place (%)").fill("1");
+    await conditions.getByLabel("Valeur résiduelle (%)").fill("2");
+    await conditions.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(conditions).toBeHidden();
+
+    await page.getByRole("button", { name: "Ajouter une garantie" }).click();
+    const guarantee = page.getByRole("dialog");
+    await guarantee.getByLabel("Type de garantie").click();
+    await page.getByRole("option", { name: "Détenue" }).click();
+    await guarantee.getByLabel("Description").fill("Nantissement des camions financés");
+    await guarantee.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await expect(guarantee).toBeHidden();
+    await expect(page.getByText("Nantissement des camions financés")).toBeVisible();
+    await shot(page, testInfo, "dri", "conditions-et-garantie");
   });
 
   test("initie et publie la fiche d'analyse", async ({ page }, testInfo) => {

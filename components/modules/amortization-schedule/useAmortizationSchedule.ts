@@ -93,7 +93,7 @@ export function useGenerateTrades(caseId: string) {
   return useApiMutation({
     mutationFn: () => generateTrades(caseId),
     invalidate: [amortizationKeys.all, creditCaseKeys.all],
-    successToast: "Trades générés",
+    successToast: "Traités générés",
     errorToast: true,
   });
 }

@@ -120,7 +120,27 @@ async function act(key: string, caseId: string, action: string): Promise<void> {
   if (!res.ok()) throw new Error(`${key} ${action} failed: ${res.status()} ${await res.text()}`);
 }
 
-/** A complete dossier (TA imported, traités generated, FA published) created through the API. */
+/** The DCM and DRC verdicts go through the FA review, the only way the server accepts them. */
+async function verdict(key: string, caseId: string, value: "APPROUVE" | "AVIS_FAVORABLE"): Promise<void> {
+  const ctx = await asActor(key);
+  const res = await ctx.post(`credit-cases/${caseId}/review/submit`, { data: { verdict: value } });
+  if (!res.ok()) throw new Error(`${key} verdict ${value} failed: ${res.status()} ${await res.text()}`);
+}
+
+/** What the completeness check asks for besides the TA and the FA: a rate and one guarantee. */
+export async function completeCase(caseId: string): Promise<void> {
+  const dri = await asActor("dri");
+  const conditions = await dri.put(`credit-cases/${caseId}/conditions-banque`, {
+    data: { tauxInteretPct: 9.5, fraisMiseEnPlacePct: 1, valeurResiduellePct: 2 },
+  });
+  if (!conditions.ok()) throw new Error(`Conditions failed: ${conditions.status()} ${await conditions.text()}`);
+  const guarantee = await dri.post(`credit-cases/${caseId}/guarantees`, {
+    data: { kind: "DETENUE", description: "Nantissement des camions financés" },
+  });
+  if (!guarantee.ok()) throw new Error(`Guarantee failed: ${guarantee.status()} ${await guarantee.text()}`);
+}
+
+/** A complete dossier (TA imported, traités generated, rate and guarantee set, FA published) created through the API. */
 async function createConstitutedCase(): Promise<string> {
   const clientId = await ensureClient();
   const dri = await asActor("dri");
@@ -135,6 +155,7 @@ async function createConstitutedCase(): Promise<string> {
   });
   if (!upload.ok()) throw new Error(`TA upload failed: ${upload.status()} ${await upload.text()}`);
   await dri.post(`credit-cases/${caseId}/amortization-schedule/trades`);
+  await completeCase(caseId);
   await dri.post(`credit-cases/${caseId}/analysis-sheet`);
   await dri.post(`credit-cases/${caseId}/analysis-sheet/publish`);
   return caseId;
@@ -154,17 +175,22 @@ export async function ensureCaseAt(stage: Stage): Promise<string> {
     if (status === target) return state.caseId;
   }
   const caseId = await createConstitutedCase();
-  const steps: [string, string, string][] = [
-    ["BROUILLON", "dri", "SUBMIT"],
-    ["EN_REVUE_DCM", "dcm", "APPROVE"],
-    ["EN_REVUE_DRC", "drc", "APPROVE"],
-    ["EN_VERIFICATION_DCM", "dcm", "SEND_TO_COMITE"],
-    ["PRET_POUR_COMITE", "exco1", "APPROVE"],
+  const steps: [string, () => Promise<void>][] = [
+    ["BROUILLON", () => act("dri", caseId, "SUBMIT")],
+    ["EN_REVUE_DCM", () => verdict("dcm", caseId, "APPROUVE")],
+    ["EN_REVUE_DRC", () => verdict("drc", caseId, "AVIS_FAVORABLE")],
+    ["EN_VERIFICATION_DCM", () => act("dcm", caseId, "SEND_TO_COMITE")],
+    [
+      "PRET_POUR_COMITE",
+      async () => {
+        await act("exco1", caseId, "APPROVE");
+        await act("exco2", caseId, "APPROVE");
+      },
+    ],
   ];
-  for (const [from, key, action] of steps) {
+  for (const [from, step] of steps) {
     if (ORDER.indexOf(from) >= ORDER.indexOf(target)) break;
-    await act(key, caseId, action);
-    if (from === "PRET_POUR_COMITE") await act("exco2", caseId, "APPROVE");
+    await step();
   }
   writeState({ ...state, caseId, fallback: true });
   return caseId;

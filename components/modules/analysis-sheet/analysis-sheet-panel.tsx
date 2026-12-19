@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ChevronDown, FileCheck2, FileText, MessageSquare } from "lucide-react";
+import { useCaseCurrency } from "@/components/modules/credit-case/useCreditCase";
 import { formatAmount, formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useLatestSchedule } from "@/components/modules/amortization-schedule";
@@ -94,6 +95,7 @@ export function AnalysisSheetPanel({ caseId }: Readonly<{ caseId: string }>) {
   const { data: sheet, isPending: sheetPending } = useAnalysisSheet(caseId);
   const { data: workflowState } = useWorkflowState(caseId);
   const { data: review } = useReviewOverview(caseId);
+  const currency = useCaseCurrency(caseId);
   const createSheet = useCreateAnalysisSheet(caseId);
   const publishSheet = usePublishAnalysisSheet(caseId);
   const unpublishSheet = useUnpublishAnalysisSheet(caseId);
@@ -201,7 +203,7 @@ export function AnalysisSheetPanel({ caseId }: Readonly<{ caseId: string }>) {
 
             {sheet.taSummary && (
               <p className="text-sm text-muted-foreground">
-                Montant financé {formatAmount(sheet.taSummary.loanAmount)} · {sheet.taSummary.durationMonths} échéances
+                Montant financé {formatAmount(sheet.taSummary.loanAmount, currency)} · {sheet.taSummary.durationMonths} échéances
                 · {formatDate(sheet.taSummary.startDate)} → {formatDate(sheet.taSummary.endDate)}
               </p>
             )}

@@ -100,7 +100,7 @@ export function CautionDocumentSection({
             <tbody>
               {documents.map((document) => {
                 const merged = effective(commonContent, document.content);
-                const montant = merged.montant ? formatAmount(Number(merged.montant)) : "—";
+                const montant = merged.montant ? formatAmount(Number(merged.montant), merged.devise || "GNF") : "—";
                 return (
                   <tr key={document.id} className="border-b last:border-0">
                     <td className="py-2 pr-3 font-medium">{document.referenceNumber}</td>

@@ -6,18 +6,20 @@
 import { ClientIdentityCard } from "@/components/modules/credit-case/client-identity-card";
 import { ConditionsDeBanqueCard } from "@/components/modules/credit-case/conditions-de-banque-card";
 import { GuaranteePanel } from "@/components/modules/guarantee";
+import { useCaseCurrency } from "@/components/modules/credit-case/useCreditCase";
 import { formatAmount } from "@/lib/format";
 import type { FaSectionKey, ScheduleSummary } from "./schema";
 
-function ArticulationSummary({ taSummary }: Readonly<{ taSummary: ScheduleSummary | null }>) {
+function ArticulationSummary({ caseId, taSummary }: Readonly<{ caseId: string; taSummary: ScheduleSummary | null }>) {
+  const currency = useCaseCurrency(caseId);
   if (!taSummary) return <p className="text-sm text-muted-foreground">Aucun échéancier importé.</p>;
   return (
     <div className="space-y-1 text-sm">
-      <p>Montant financé : {formatAmount(taSummary.loanAmount)}</p>
+      <p>Montant financé : {formatAmount(taSummary.loanAmount, currency)}</p>
       <p>Durée : {taSummary.durationMonths} échéances</p>
       <p>
-        Équipement {formatAmount(taSummary.totalEquipement)} · Assurance {formatAmount(taSummary.totalAssurance)} ·
-        Tracking {formatAmount(taSummary.totalTracking)} · Immatriculation {formatAmount(taSummary.totalImmatriculation)}
+        Équipement {formatAmount(taSummary.totalEquipement, currency)} · Assurance {formatAmount(taSummary.totalAssurance, currency)} ·
+        Tracking {formatAmount(taSummary.totalTracking, currency)} · Immatriculation {formatAmount(taSummary.totalImmatriculation, currency)}
       </p>
     </div>
   );
@@ -45,7 +47,7 @@ export function FaBoundSection({
     case "CONCLUSION_GARANTIES":
       return <GuaranteePanel caseId={caseId} />;
     case "CONCLUSION_ARTICULATION":
-      return <ArticulationSummary taSummary={taSummary} />;
+      return <ArticulationSummary caseId={caseId} taSummary={taSummary} />;
     default:
       return null;
   }

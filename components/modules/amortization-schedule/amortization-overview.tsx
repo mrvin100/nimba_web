@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, XAxis, YAxis } from "recharts";
 import { ArrowDown, ArrowUp, ArrowUpDown, CalendarClock, ChevronsUpDown, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatAmount, formatDate, formatMoney } from "@/lib/format";
+import { formatAmount, formatDate, formatMillions, formatMoney } from "@/lib/format";
 import { useCreditCase } from "@/components/modules/credit-case";
 import { useAmortizationOverview, useAmortizationTable } from "./useAmortizationSchedule";
 import type {
@@ -207,7 +207,7 @@ export function AmortizationOverview({ caseId }: Readonly<{ caseId: string }>) {
                 tickLine={false}
                 axisLine={false}
                 width={70}
-                tickFormatter={(value: number) => formatAmount(value / 1_000_000) + " M"}
+                tickFormatter={(value: number) => formatMillions(value)}
               />
               <ChartTooltip
                 content={

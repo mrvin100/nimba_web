@@ -5,6 +5,7 @@ import { useSession } from "@/components/modules/identity";
 import { isDriEditable, useWorkflowState } from "@/components/modules/workflow";
 import { ROUTES } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
+import { CONTRACT_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "./schema";
 import { useCreditCase } from "./useCreditCase";
 import { EditCaseDialog } from "./edit-case-dialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,8 +75,8 @@ export function CreditCaseDetail({ caseId, backHref = ROUTES.DRI }: Readonly<{ c
         </div>
       </CardHeader>
       <CardContent>
-        <DetailRow label="Type de produit">{data.productType}</DetailRow>
-        {data.contractType && <DetailRow label="Type de contrat">{data.contractType}</DetailRow>}
+        <DetailRow label="Type de produit">{PRODUCT_TYPE_LABELS[data.productType]}</DetailRow>
+        {data.contractType && <DetailRow label="Type de contrat">{CONTRACT_TYPE_LABELS[data.contractType]}</DetailRow>}
         <DetailRow label="Devise">{data.currency}</DetailRow>
         <DetailRow label="N° de compte">{data.accountNumber ?? "—"}</DetailRow>
         <DetailRow label="Créé le">{formatDate(data.createdAt, "long")}</DetailRow>

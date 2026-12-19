@@ -1,7 +1,8 @@
 "use client";
 
 import { GUARANTEE_KIND_LABELS } from "@/components/modules/guarantee";
-import { formatAmount, formatDate } from "@/lib/format";
+import { useCaseCurrency } from "@/components/modules/credit-case";
+import { formatAmount, formatDate, formatPercent } from "@/lib/format";
 import type { Pv } from "./schema";
 
 function Row({ label, children }: Readonly<{ label: string; children: React.ReactNode }>) {
@@ -24,6 +25,7 @@ function parseFraisDivers(json: string | null): { label: string; montant: number
  * not the dossier's current data.
  */
 export function PvSnapshotView({ pv }: Readonly<{ pv: Pv }>) {
+  const currency = useCaseCurrency(pv.creditCaseId);
   if (!pv.snapshot) return null;
   const { identite, articulation, garanties, conditionsDeBanque, pointsForts, pointsFaibles } = pv.snapshot;
   const fraisDivers = parseFraisDivers(conditionsDeBanque.fraisDivers);
@@ -41,11 +43,11 @@ export function PvSnapshotView({ pv }: Readonly<{ pv: Pv }>) {
 
       <div>
         <p className="mb-1 text-sm font-medium">Articulation du financement</p>
-        <Row label="Montant financé">{formatAmount(articulation.loanAmount)}</Row>
+        <Row label="Montant financé">{formatAmount(articulation.loanAmount, currency)}</Row>
         <Row label="Durée">{articulation.durationMonths} échéances</Row>
-        <Row label="1er loyer TTC">{formatAmount(articulation.premierLoyerTtc)}</Row>
-        <Row label="Loyer mensuel HT">{formatAmount(articulation.loyerMensuelHt)}</Row>
-        <Row label="Valeur résiduelle">{formatAmount(articulation.valeurResiduelle)}</Row>
+        <Row label="1er loyer TTC">{formatAmount(articulation.premierLoyerTtc, currency)}</Row>
+        <Row label="Loyer mensuel HT">{formatAmount(articulation.loyerMensuelHt, currency)}</Row>
+        <Row label="Valeur résiduelle">{formatAmount(articulation.valeurResiduelle, currency)}</Row>
       </div>
 
       <div>
@@ -63,13 +65,13 @@ export function PvSnapshotView({ pv }: Readonly<{ pv: Pv }>) {
 
       <div>
         <p className="mb-1 text-sm font-medium">Conditions de banque</p>
-        <Row label="Taux d'intérêt">{conditionsDeBanque.tauxInteretPct ?? "—"} %</Row>
-        <Row label="Frais de mise en place">{conditionsDeBanque.fraisMiseEnPlacePct ?? "—"} %</Row>
-        <Row label="Commission d'engagement">{conditionsDeBanque.comEngagementPct ?? "—"} %</Row>
-        <Row label="Frais d'études">{conditionsDeBanque.fraisEtudesPct ?? "—"} %</Row>
-        <Row label="Valeur résiduelle">{conditionsDeBanque.valeurResiduellePct ?? "—"} %</Row>
+        <Row label="Taux d'intérêt">{formatPercent(conditionsDeBanque.tauxInteretPct)}</Row>
+        <Row label="Frais de mise en place">{formatPercent(conditionsDeBanque.fraisMiseEnPlacePct)}</Row>
+        <Row label="Commission d'engagement">{formatPercent(conditionsDeBanque.comEngagementPct)}</Row>
+        <Row label="Frais d'études">{formatPercent(conditionsDeBanque.fraisEtudesPct)}</Row>
+        <Row label="Valeur résiduelle">{formatPercent(conditionsDeBanque.valeurResiduellePct)}</Row>
         <Row label="Frais divers">
-          {fraisDivers.length === 0 ? "—" : fraisDivers.map((frais) => `${frais.label} (${formatAmount(frais.montant)})`).join(" · ")}
+          {fraisDivers.length === 0 ? "—" : fraisDivers.map((frais) => `${frais.label} (${formatAmount(frais.montant, currency)})`).join(" · ")}
         </Row>
       </div>
 

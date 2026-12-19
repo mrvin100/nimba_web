@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useClientDossiers, DOSSIER_STATUS_LABELS } from "@/components/modules/caution";
 import { CLIENT_TYPE_LABELS, EditClientDialog, useClient } from "@/components/modules/client";
-import { useClientCreditCases } from "@/components/modules/credit-case";
+import { caseTypeLabel, CREDIT_CASE_STATUS_LABELS, useClientCreditCases } from "@/components/modules/credit-case";
 import { useBreadcrumbRecord } from "@/components/shared/breadcrumb-record";
 import { caseDetailPath, ROUTES } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
@@ -163,8 +163,8 @@ export function ClientFileView({ clientId, workspaceBase }: Readonly<{ clientId:
                         {dossier.caseNumber}
                       </Link>
                     </TableCell>
-                    <TableCell>{dossier.productType}</TableCell>
-                    <TableCell>{dossier.status}</TableCell>
+                    <TableCell>{caseTypeLabel(dossier.productType, dossier.contractType)}</TableCell>
+                    <TableCell>{CREDIT_CASE_STATUS_LABELS[dossier.status]}</TableCell>
                     <TableCell>{formatDate(dossier.createdAt)}</TableCell>
                   </TableRow>
                 ))}
