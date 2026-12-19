@@ -23,7 +23,6 @@ export async function shot(page: Page, testInfo: TestInfo, actor: string, step: 
   mkdirSync(SHOTS_DIR, { recursive: true });
   const counter = readdirSync(SHOTS_DIR).filter((f) => f.startsWith(`${prefix}-`)).length + 1;
   const name = `${prefix}-${String(counter).padStart(2, "0")}-${actor}-${step}.png`;
-  mkdirSync(SHOTS_DIR, { recursive: true });
   const file = path.join(SHOTS_DIR, name);
   await page.screenshot({ path: file, fullPage: true });
   await testInfo.attach(name, { path: file, contentType: "image/png" });
