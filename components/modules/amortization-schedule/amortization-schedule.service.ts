@@ -30,15 +30,26 @@ export class ScheduleRejectedError extends Error {
   }
 }
 
-/** Parses and checks the CSV without persisting anything (NIMBA-19). */
-export function previewSchedule(caseId: string, file: File): Promise<PreviewResponse> {
+/**
+ * Parses and checks the file (CSV/text export or Excel workbook) without persisting
+ * anything (NIMBA-19). [sheet] picks a workbook's sheet; omitted, the backend reads
+ * the first sheet holding the schedule.
+ */
+export function previewSchedule(caseId: string, file: File, sheet?: string): Promise<PreviewResponse> {
   const body = new FormData();
   body.append("file", file);
-  return api.post(`${basePath(caseId)}/preview`, { body }).json<PreviewResponse>();
+  return api
+    .post(`${basePath(caseId)}/preview`, { body, searchParams: sheet ? { sheet } : undefined })
+    .json<PreviewResponse>();
 }
 
 /** Persists the schedule definitively (NIMBA-20); throws [ScheduleRejectedError] on a content rejection. */
-export async function uploadSchedule(caseId: string, file: File, offsets: OffsetsInput): Promise<UploadResponse> {
+export async function uploadSchedule(
+  caseId: string,
+  file: File,
+  offsets: OffsetsInput,
+  sheet?: string,
+): Promise<UploadResponse> {
   const body = new FormData();
   body.append("file", file);
   try {
@@ -49,6 +60,7 @@ export async function uploadSchedule(caseId: string, file: File, offsets: Offset
           ordinaryOffsetMonths: offsets.ordinaryOffsetMonths,
           vrOffsetMonths: offsets.vrOffsetMonths,
           fixedDayOfMonth: offsets.fixedDayOfMonth,
+          ...(sheet ? { sheet } : {}),
         },
       })
       .json<UploadResponse>();

@@ -72,7 +72,7 @@ export function useAmortizationTable(
 /** Previews an uploaded CSV (no persistence); an unreadable file is toasted. */
 export function usePreviewSchedule(caseId: string) {
   return useApiMutation({
-    mutationFn: (file: File) => previewSchedule(caseId, file),
+    mutationFn: ({ file, sheet }: { file: File; sheet?: string }) => previewSchedule(caseId, file, sheet),
     errorToast: true,
   });
 }
@@ -80,7 +80,8 @@ export function usePreviewSchedule(caseId: string) {
 /** Persists a schedule definitively and reports the outcome. */
 export function useUploadSchedule(caseId: string) {
   return useApiMutation({
-    mutationFn: ({ file, offsets }: { file: File; offsets: OffsetsInput }) => uploadSchedule(caseId, file, offsets),
+    mutationFn: ({ file, offsets, sheet }: { file: File; offsets: OffsetsInput; sheet?: string }) =>
+      uploadSchedule(caseId, file, offsets, sheet),
     invalidate: [amortizationKeys.all],
     successToast: (result) => `Échéancier importé (version ${result.versionNumber}, ${result.lineCount} lignes)`,
     errorToast: true,
