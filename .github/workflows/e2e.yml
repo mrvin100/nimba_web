@@ -28,28 +28,12 @@ jobs:
     timeout-minutes: 45
 
     services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_DB: nimba
-          POSTGRES_USER: nimba
-          POSTGRES_PASSWORD: pg-${{ github.run_id }}-${{ github.run_attempt }}
-        ports: ["5433:5432"]
-        options: >-
-          --health-cmd "pg_isready -U nimba -d nimba"
-          --health-interval 5s --health-timeout 5s --health-retries 20
       mailpit:
         image: axllent/mailpit:latest
         ports: ["1025:1025", "8025:8025"]
 
-    # No credential is written in this file: each run derives its own from the run
-    # id, for the throwaway database, storage and accounts it creates.
     env:
-      POSTGRES_PASSWORD: pg-${{ github.run_id }}-${{ github.run_attempt }}
       MINIO_ACCESS_KEY: nimba
-      MINIO_SECRET_KEY: minio-${{ github.run_id }}-${{ github.run_attempt }}
-      E2E_ADMIN_PASSWORD: admin-${{ github.run_id }}-${{ github.run_attempt }}
-      E2E_PASSWORD: actor-${{ github.run_id }}-${{ github.run_attempt }}
       APP_FRONTEND_BASE_URL: http://localhost:3000
       CORS_ALLOWED_ORIGINS: http://localhost:3000
       BACKEND_ORIGIN: http://localhost:8080
@@ -67,6 +51,23 @@ jobs:
           repository: mrvin100/nimba_app
           ref: ${{ inputs.backend_ref || 'main' }}
           path: backend
+
+      # No credential is written in this file: each run draws random ones for the
+      # throwaway database, storage and accounts it creates.
+      - name: Generate the run's credentials
+        run: |
+          for name in POSTGRES_PASSWORD MINIO_SECRET_KEY E2E_ADMIN_PASSWORD E2E_PASSWORD; do
+            value=$(openssl rand -hex 16)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+
+      - name: Start PostgreSQL
+        run: |
+          docker run -d --name postgres -p 5433:5432 \
+            -e POSTGRES_DB=nimba -e POSTGRES_USER=nimba -e POSTGRES_PASSWORD \
+            postgres:18
+          for i in $(seq 1 30); do docker exec postgres pg_isready -U nimba -d nimba && break; sleep 2; done
 
       # minio/minio is no longer published on Docker Hub: use the maintained
       # community build, MinIO's own registry as fallback. Only the logo, avatar and
