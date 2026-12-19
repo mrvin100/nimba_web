@@ -1,4 +1,5 @@
 import { api } from "@/lib/api-client";
+import { env } from "@/lib/env";
 import type {
   CaseFormInput,
   CaseListFilter,
@@ -114,4 +115,9 @@ export type ResettableDocument = "AMORTISSEMENT" | "FICHE_ANALYSE" | "GARANTIES"
 /** Wipes ONE document of a BROUILLON dossier (DRI manager / admin act, irreversible). */
 export async function resetCaseDocument(caseId: string, document: ResettableDocument): Promise<void> {
   await api.post(`credit-cases/${caseId}/settings/reset/${document}`);
+}
+
+/** Download URL of the dossier ZIP: the bordereau of every piece with its status, then the pieces themselves. */
+export function dossierZipExportPath(caseId: string): string {
+  return `${env.apiBasePath}/credit-cases/${caseId}/export/zip`;
 }

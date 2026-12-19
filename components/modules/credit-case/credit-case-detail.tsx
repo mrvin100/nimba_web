@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FolderArchive } from "lucide-react";
 import { useSession } from "@/components/modules/identity";
 import { isDriEditable, useWorkflowState } from "@/components/modules/workflow";
 import { ROUTES } from "@/lib/constants";
@@ -8,6 +9,8 @@ import { formatDate, orDash } from "@/lib/format";
 import { CONTRACT_TYPE_LABELS, PRODUCT_TYPE_LABELS } from "./schema";
 import { useCreditCase } from "./useCreditCase";
 import { EditCaseDialog } from "./edit-case-dialog";
+import { dossierZipExportPath } from "./credit-case.service";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -71,7 +74,15 @@ export function CreditCaseDetail({ caseId, backHref = ROUTES.DRI }: Readonly<{ c
             <CardTitle>{data.caseNumber}</CardTitle>
             <CardDescription>{data.clientName}</CardDescription>
           </div>
-          {canEdit && <EditCaseDialog creditCase={data} />}
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" asChild>
+              <a href={dossierZipExportPath(data.id)} download title="Bordereau des pièces et chaque pièce du dossier">
+                <FolderArchive />
+                Télécharger le dossier (.zip)
+              </a>
+            </Button>
+            {canEdit && <EditCaseDialog creditCase={data} />}
+          </div>
         </div>
       </CardHeader>
       <CardContent>
