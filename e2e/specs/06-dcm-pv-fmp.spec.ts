@@ -35,7 +35,7 @@ test.describe("DCM · PV et mise en place", () => {
     await page.getByRole("button", { name: "Finaliser le PV" }).click();
     await shot(page, testInfo, "dcm", "pv-confirmation-finalisation");
     await page.getByRole("alertdialog").getByRole("button", { name: "Finaliser" }).click();
-    await expect(page.getByText(/Finalisé/)).toBeVisible();
+    await expect(page.getByText(/Finalisé/).first()).toBeVisible();
     await shot(page, testInfo, "dcm", "pv-finalise");
   });
 

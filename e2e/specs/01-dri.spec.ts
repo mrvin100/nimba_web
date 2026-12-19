@@ -74,7 +74,8 @@ test.describe("DRI", () => {
     await preview.getByRole("button", { name: "Importer définitivement" }).click();
     await expect(preview).toBeHidden();
     await page.getByRole("button", { name: "Générer les trades" }).click();
-    await expect(page.getByRole("button", { name: "Régénérer les trades" })).toBeVisible();
+    await expect(page.getByText("Trades générés à partir de l'échéancier importé.")).toBeVisible();
+    await page.getByRole("button", { name: /Voir les traités générés/ }).click();
     await shot(page, testInfo, "dri", "traites-generes");
     await page.getByRole("tab", { name: /Vue d'ensemble/ }).click();
     await shot(page, testInfo, "dri", "vue-ensemble-du-financement");
@@ -89,7 +90,7 @@ test.describe("DRI", () => {
     await expect(page.getByRole("button", { name: "Publier" })).toBeVisible();
     await shot(page, testInfo, "dri", "fiche-analyse-brouillon");
     await page.getByRole("button", { name: "Publier" }).click();
-    await expect(page.getByText(/Publiée/)).toBeVisible();
+    await expect(page.getByText(/Publiée/).first()).toBeVisible();
     await shot(page, testInfo, "dri", "fiche-analyse-publiee");
   });
 
