@@ -58,12 +58,20 @@ jobs:
           ref: ${{ inputs.backend_ref || 'main' }}
           path: backend
 
+      # minio/minio is no longer published on Docker Hub: use MinIO's own registry,
+      # with a maintained community build as fallback. Only the logo, avatar and
+      # attachment screens need it, so a failure here does not stop the run.
       - name: Start MinIO (logo, avatars, attachments)
+        continue-on-error: true
         run: |
-          docker run -d --name minio -p 9000:9000 \
-            -e MINIO_ROOT_USER=nimba -e MINIO_ROOT_PASSWORD=nimba-secret \
-            minio/minio server /data
+          for image in quay.io/minio/minio:latest pgsty/minio:latest; do
+            docker run -d --name minio -p 9000:9000 \
+              -e MINIO_ROOT_USER=nimba -e MINIO_ROOT_PASSWORD=nimba-secret \
+              "$image" server /data && break
+            docker rm -f minio > /dev/null 2>&1 || true
+          done
           for i in $(seq 1 30); do curl -sf http://localhost:9000/minio/health/live && break; sleep 2; done
+          curl -sf http://localhost:9000/minio/health/live
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
