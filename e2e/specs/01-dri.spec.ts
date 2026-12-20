@@ -169,7 +169,7 @@ test.describe("DRI", () => {
     await shot(page, testInfo, "dri", "dossier-avant-soumission");
     await aide(page, "dossier-soumettre", page.getByRole("button", { name: "Soumettre à la revue" }));
     await page.getByRole("button", { name: "Soumettre à la revue" }).click();
-    await expect(page.getByText(/En attente de la direction|revue DCM/i).first()).toBeVisible();
+    await expect(page.getByText(/En attente :|revue DCM/i).first()).toBeVisible();
     const dri = await asActor("dri");
     const status = (await (await dri.get(`credit-cases/${caseId}/workflow`)).json()).status;
     expect(status).toBe("EN_REVUE_DCM");
