@@ -17,6 +17,9 @@ on:
       version:
         description: "Version à publier (ex. 1.0.1)"
         required: true
+      backend_ref:
+        description: "Branche, tag ou commit de nimba_app à embarquer"
+        default: main
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -45,6 +48,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop/src-tauri
+
+      - name: Bundle script
+        working-directory: desktop/scripts
+        run: bash -n bundle-server.sh
 
       - name: Format
         run: cargo fmt --check
@@ -99,14 +106,59 @@ jobs:
             const endpoint = process.env.UPDATE_URL || "https://github.com/${{ github.repository }}/releases/latest/download/latest.json";
             const config = {
               version: process.env.VERSION,
+              // The server programs are only bundled in a release; see the
+              // "Assemble the server programs" step.
+              bundle: { resources: { "server/": "server/" } },
               plugins: { updater: { pubkey: process.env.PUBLIC_KEY, endpoints: [endpoint] } },
             };
             fs.writeFileSync("desktop/src-tauri/tauri.release.conf.json", JSON.stringify(config, null, 2));
           '
 
+      # The "Serveur" role runs the whole of Nimba on one DRI laptop, so the MSI
+      # carries PostgreSQL, a Java runtime with the API, Node and the web build.
+      - name: Checkout backend
+        uses: actions/checkout@v4
+        with:
+          repository: mrvin100/nimba_app
+          ref: ${{ github.event.inputs.backend_ref || 'main' }}
+          path: backend
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Build the API
+        working-directory: backend
+        shell: bash
+        run: ./gradlew bootJar --no-daemon
+
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: pnpm
+
+      # A hoisted node_modules gives the standalone build real files instead of
+      # pnpm links, which the installer would not carry.
+      - name: Build the web app
+        shell: bash
+        env:
+          NEXT_OUTPUT: standalone
+        run: |
+          pnpm install --frozen-lockfile --config.node-linker=hoisted
+          pnpm build
+
+      - name: Assemble the server programs
+        shell: bash
+        env:
+          BACKEND_DIR: ${{ github.workspace }}/backend
+          # EDB's PostgreSQL 18 binaries for Windows x86-64; set the variables to
+          # move to a newer minor version and pin its checksum.
+          PG_ZIP_URL: ${{ vars.PG_WINDOWS_ZIP_URL || 'https://sbp.enterprisedb.com/getfile.jsp?fileid=1260824' }}
+          PG_SHA256: ${{ vars.PG_WINDOWS_SHA256 }}
+        run: bash desktop/scripts/bundle-server.sh
 
       - uses: dtolnay/rust-toolchain@stable
 

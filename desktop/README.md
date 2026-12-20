@@ -1,26 +1,61 @@
 # Nimba desktop (Windows)
 
-A Windows app for the DRI and the other directions: it opens Nimba on the
-bank's own server in its own window, with an icon in the Start menu, and
-updates itself in one click when a new version is published.
+One MSI for Windows 10 and 11, installed on the DRI members' own laptops. One
+laptop keeps the team's data (the **Serveur**); the others (the **Postes**)
+open Nimba from it over a Wi-Fi or hotspot they share. Nothing goes through
+the bank's network or any cloud, and the app updates itself in one click when
+a laptop is online.
 
-It is a thin client: the data, the session and every rule stay on the Nimba
-server, exactly as in a browser. Nothing is stored on the workstation except
-the server's address and the usual browser cookies of the session.
+## Roles
 
-## What the user sees
+On first start the app asks how this laptop is used:
 
-- **First start**: a page asks for the address of the bank's Nimba server
-  (`https://nimba.banque.local`, for example) unless the build already carries
-  one. It is saved in `%APPDATA%\com.nimba.desktop\server.json`.
-- **Every start**: Nimba opens maximised on that server. Links to other sites
-  open in the default browser; the window stays on Nimba.
-- **Menu Nimba**: reload (F5), change the server, look for an update, quit.
-- **Updates**: at start-up the app checks the release feed. When a newer
-  version exists it asks once, « Installer » / « Plus tard ». « Installer »
-  downloads the signed installer, runs it without questions and restarts Nimba.
-  An installer whose signature does not match the key built into the app is
-  refused.
+- **« Ce portable garde les données (serveur) »**: the app creates a local
+  PostgreSQL database and runs the database, the API and the web app on
+  `127.0.0.1` only (ports 54329, 18080, 13000). Other laptops reach them
+  through one encrypted gateway on port 8443. The server starts with Windows
+  (in the background) and keeps running when its window is closed; the tray
+  icon reopens it. Data lives in `%LOCALAPPDATA%\com.nimba.desktop\server`.
+- **« Me connecter au serveur de ma direction »**: the app lists the servers
+  it finds on the Wi-Fi (mDNS, `_nimba._tcp`), or takes an address typed by
+  hand when the hotspot hides them. The user checks that the code shown
+  (`ABCD-1234`) is the one in « Connexion des postes et sauvegardes » on the
+  server, then Nimba opens through a local tunnel on `127.0.0.1:47800`.
+- **« Restaurer une sauvegarde et devenir serveur »**: see Backups.
+
+Changing role later: menu Nimba › « Changer de serveur… » (a Poste only; a
+server keeps its role so its data is never left behind by mistake).
+
+## Security
+
+- **Between laptops**: TLS 1.3 with a certificate created on the server at
+  setup. A Poste trusts only that certificate's fingerprint, confirmed by the
+  pairing code, so a laptop pretending to be the server on the same Wi-Fi is
+  refused. If the server's address changes (new hotspot, DHCP), the Poste finds
+  it again by its fingerprint.
+- **On the server's disk**: the database is not encrypted by Nimba. Turn on
+  Windows device encryption or BitLocker on the server laptop (Paramètres ›
+  Confidentialité et sécurité › Chiffrement de l’appareil).
+- **Backups**: encrypted with a passphrase (age, scrypt) chosen when the
+  server is created, at least 10 characters, kept in the Windows credential
+  manager. Without the passphrase a backup cannot be read, so write it down
+  somewhere safe.
+- **Firewall**: on the first start of the server, Windows asks whether to let
+  Nimba accept connections. Allow it on private networks, otherwise the Postes
+  cannot connect.
+
+## Backups
+
+When a USB key or other removable drive is plugged into the server, the app
+writes at most one backup a day to `<drive>\NimbaSauvegardes\` (database dump,
+documents, schedules and the server's certificate, in one encrypted `.nimba`
+file) and keeps the last 14. « Sauvegarder maintenant » forces one. The live
+database is never on the key.
+
+If the server laptop is lost or broken, install Nimba on another DRI laptop,
+choose « Restaurer une sauvegarde et devenir serveur », pick the newest
+`.nimba` file and type the passphrase. The new server keeps the same
+certificate, so the Postes find it again without a new pairing.
 
 ## One-time setup (repository owner)
 
@@ -38,43 +73,51 @@ the server's address and the usual browser cookies of the session.
    - secret `TAURI_SIGNING_PRIVATE_KEY`: the content of `nimba-desktop.key`;
    - secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password (if any);
    - variable `TAURI_UPDATER_PUBKEY`: the content of `nimba-desktop.key.pub`;
-   - variable `NIMBA_SERVER_URL` (optional): the bank's Nimba address, built in
-     as the default so users never see the setup page;
    - variable `NIMBA_UPDATE_URL` (optional): where installed apps look for
-     updates, see « Where updates are published » below.
+     updates, see below;
+   - variables `PG_WINDOWS_ZIP_URL` and `PG_WINDOWS_SHA256` (optional): the
+     PostgreSQL Windows binaries to bundle and their checksum (the workflow
+     logs the checksum of what it downloaded);
+   - variable `NIMBA_SERVER_URL` (optional, later): a fixed Nimba address for
+     the day Nimba runs on a bank server; the app then opens it directly.
 
 ## Publishing a version
 
-Push a tag, or run the « Desktop app » workflow by hand with a version:
+Push a tag, or run the « Desktop app » workflow by hand with a version (and,
+optionally, the nimba_app branch to bundle):
 
 ```bash
-git tag desktop-v1.0.1
-git push origin desktop-v1.0.1
+git tag desktop-v1.0.0
+git push origin desktop-v1.0.0
 ```
 
-The workflow builds the MSI on Windows, signs the update, and publishes a
-GitHub release with the `.msi` and `latest.json`. Installed apps offer the new
-version at their next start (or from Nimba › Rechercher une mise à jour).
+The workflow builds the API from nimba_app, the web app in standalone mode and
+a trimmed Java runtime (`scripts/jre-modules.txt`), takes PostgreSQL and Node,
+assembles them with `scripts/bundle-server.sh` and builds the MSI on Windows.
+It signs the update and publishes a GitHub release with the `.msi` and
+`latest.json`. Before an update installs, the app stops the local database,
+API and web app.
 
 ## Where updates are published
 
-By default the feed is this repository's latest GitHub release. This
-repository is public, so the release (and the server address built into it,
-if `NIMBA_SERVER_URL` is set) is public too. For a bank, prefer one of:
+By default the feed is this repository's latest GitHub release, which is
+public. The MSI carries no client data and no address; set `NIMBA_UPDATE_URL`
+to host the feed elsewhere.
 
-- leave `NIMBA_SERVER_URL` empty (users type the address once), or
-- host `latest.json` and the `.msi` on an internal web server and set
-  `NIMBA_UPDATE_URL` to the internal `latest.json` address.
-
-## Installing on a workstation
+## Installing on a laptop
 
 Run the `.msi`. It installs per machine, adds Nimba to the Start menu and
-installs Microsoft Edge WebView2 if the workstation lacks it (Windows 10 and
-11 usually have it). Without a code-signing certificate, Windows SmartScreen
-shows « Windows a protégé votre ordinateur » on first install: click
-« Informations complémentaires » › « Exécuter quand même », or have IT deploy
-the MSI (GPO, Intune, SCCM), which does not show it. A code-signing
-certificate removes the warning for everyone.
+installs Microsoft Edge WebView2 if the laptop lacks it. Without a
+code-signing certificate, Windows SmartScreen shows « Windows a protégé votre
+ordinateur » on first install: click « Informations complémentaires » ›
+« Exécuter quand même ». A code-signing certificate removes the warning.
+
+## Moving to a bank server later
+
+The same API and web app run in Docker (see the repositories' compose files).
+Once Nimba runs on a server the laptops can reach, restore the latest backup's
+database there with `pg_restore`, set `NIMBA_SERVER_URL` and publish a
+version: every laptop then opens that server.
 
 ## Developing
 
@@ -82,12 +125,17 @@ Needs Rust (stable) and Node 22; on Linux also the WebKitGTK libraries listed
 in `.github/workflows/desktop.yml`.
 
 ```bash
-cd desktop
-npm ci
-NIMBA_SERVER_URL=http://localhost:3000 npm run dev   # opens the local web app
+cd desktop && npm ci && npm run dev
 cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-Layout: `src-tauri/` is the Rust app (window, server address, menu, updates),
-`ui/` the bundled setup page, `src-tauri/icons/` generated from
-`public/logo.svg` with `npx tauri icon ui/logo.svg -o src-tauri/icons`.
+`NIMBA_SERVER_BUNDLE=/path/to/bundle` points the server role at a local
+bundle laid out like `src-tauri/server/` (`pgsql/bin`, `jre/bin/java`,
+`api/nimba-app.jar`, `node/node`, `web/server.js`). With such a bundle,
+`cargo test -- --ignored` runs the end-to-end test: create a server, sign in
+through the web app, back up, restore on a second data folder.
+
+Layout: `src-tauri/src/` holds `config` (the role), `server` (local
+programs), `secure_link` (TLS gateway and tunnel), `discovery` (mDNS),
+`backup` and `updates`; `ui/` the bundled setup pages; `src-tauri/icons/`
+generated from `public/logo.svg`.

@@ -18,7 +18,7 @@
     "targets": ["msi"],
     "publisher": "Nimba",
     "shortDescription": "Nimba, dossiers de crédit",
-    "longDescription": "Client Windows de Nimba : ouvre Nimba sur le serveur de la banque et se met à jour tout seul.",
+    "longDescription": "Nimba pour Windows : un portable sert les données de l’équipe, les autres s’y relient en Wi-Fi ; sauvegarde chiffrée et mises à jour en un clic.",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.ico"],
     "createUpdaterArtifacts": true,
     "windows": {
