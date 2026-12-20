@@ -28,6 +28,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Windows desktop client has its own toolchain (Tauri, see desktop/README.md).
+    "desktop/**",
     // shadcn/ui generated files — not meant to be edited or linted
     "components/ui/**",
     "hooks/use-mobile.ts",

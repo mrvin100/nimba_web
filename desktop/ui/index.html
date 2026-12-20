@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nimba</title>
+    <link rel="stylesheet" href="setup.css" />
+  </head>
+  <body>
+    <main class="card">
+      <img src="logo.svg" alt="" class="logo" />
+
+      <!-- Starting: the server's programs or the link to the server -->
+      <section data-view="starting">
+        <h1>Nimba</h1>
+        <p class="lead" data-message>Démarrage…</p>
+        <div class="spinner" aria-hidden="true"></div>
+      </section>
+
+      <section data-view="error">
+        <h1>Nimba n’a pas pu démarrer</h1>
+        <p class="error" data-message></p>
+        <div class="actions">
+          <button data-action="retry">Réessayer</button>
+          <button class="secondary" data-action="open-logs">Ouvrir les journaux</button>
+        </div>
+      </section>
+
+      <section data-view="offline">
+        <h1>Serveur introuvable</h1>
+        <p class="lead" data-message></p>
+        <div class="actions">
+          <button data-action="retry">Réessayer</button>
+          <button class="secondary" data-goto="change-role">Changer de serveur</button>
+        </div>
+      </section>
+
+      <!-- First start: what is this laptop? -->
+      <section data-view="choose">
+        <h1>Bienvenue dans Nimba</h1>
+        <p class="lead">Un seul portable de la direction garde les données ; les autres s’y connectent par le Wi-Fi que vous partagez.</p>
+        <button class="choice" data-goto="pair">
+          <strong>Me connecter au serveur de ma direction</strong>
+          <span>Un collègue a déjà installé le serveur sur son portable.</span>
+        </button>
+        <button class="choice" data-goto="server-create">
+          <strong>Ce portable garde les données (serveur)</strong>
+          <span>À faire une seule fois, sur le portable qui reste allumé pendant les heures de travail.</span>
+        </button>
+        <button class="choice" data-goto="server-restore">
+          <strong>Restaurer une sauvegarde et devenir serveur</strong>
+          <span>Le portable serveur est absent : reprenez le travail depuis la clé de sauvegarde.</span>
+        </button>
+        <p class="hint"><a href="#" data-goto="remote">Utiliser l’adresse d’un serveur Nimba</a></p>
+      </section>
+
+      <section data-view="server-create">
+        <h1>Créer le serveur</h1>
+        <form data-form="server-create" novalidate>
+          <label for="server-name">Nom du serveur</label>
+          <input id="server-name" name="name" placeholder="DRI" maxlength="40" required />
+          <label for="passphrase">Phrase de sauvegarde</label>
+          <input id="passphrase" name="passphrase" type="password" autocomplete="new-password" required />
+          <label for="passphrase-2">Retapez la phrase</label>
+          <input id="passphrase-2" name="passphrase2" type="password" autocomplete="new-password" required />
+          <p class="hint">Elle chiffre les sauvegardes sur la clé USB. Notez-la et gardez-la en lieu sûr : sans elle, une sauvegarde ne peut pas être restaurée.</p>
+          <p class="error" data-error hidden></p>
+          <button type="submit">Créer le serveur</button>
+        </form>
+        <p class="hint"><a href="#" data-goto="choose">Retour</a></p>
+      </section>
+
+      <section data-view="server-restore">
+        <h1>Restaurer une sauvegarde</h1>
+        <form data-form="server-restore" novalidate>
+          <label>Fichier de sauvegarde</label>
+          <div class="file-row">
+            <span data-file>Aucun fichier choisi</span>
+            <button type="button" class="secondary" data-action="pick-backup">Choisir…</button>
+          </div>
+          <label for="restore-passphrase">Phrase de sauvegarde</label>
+          <input id="restore-passphrase" name="passphrase" type="password" autocomplete="off" required />
+          <p class="hint">Les sauvegardes sont dans le dossier NimbaSauvegardes de la clé. Prenez la plus récente.</p>
+          <p class="error" data-error hidden></p>
+          <button type="submit">Restaurer et devenir serveur</button>
+        </form>
+        <p class="hint"><a href="#" data-goto="choose">Retour</a></p>
+      </section>
+
+      <section data-view="pair">
+        <h1>Se connecter au serveur</h1>
+        <p class="lead">Les serveurs Nimba trouvés sur votre Wi-Fi :</p>
+        <ul class="servers" data-servers></ul>
+        <p class="hint" data-searching>Recherche en cours…</p>
+        <button class="secondary" data-action="discover">Chercher à nouveau</button>
+        <form data-form="probe" novalidate>
+          <label for="manual-address">Ou l’adresse affichée sur le portable serveur</label>
+          <input id="manual-address" name="address" placeholder="192.168.1.20:8443" />
+          <p class="error" data-error hidden></p>
+          <button type="submit" class="secondary">Se connecter à cette adresse</button>
+        </form>
+        <p class="hint"><a href="#" data-goto="choose">Retour</a></p>
+      </section>
+
+      <section data-view="confirm-pair">
+        <h1>Vérifiez le code</h1>
+        <p class="lead">Sur le portable serveur, ouvrez Nimba › Connexion des postes. Il doit afficher ce code :</p>
+        <p class="code" data-code></p>
+        <p class="error" data-error hidden></p>
+        <div class="actions">
+          <button data-action="confirm-pair">Le code est le même</button>
+          <button class="secondary" data-goto="pair">Il est différent</button>
+        </div>
+      </section>
+
+      <section data-view="remote">
+        <h1>Adresse du serveur</h1>
+        <form data-form="remote" novalidate>
+          <label for="server-url">Adresse</label>
+          <input id="server-url" name="url" type="url" placeholder="https://nimba.banque.local" />
+          <p class="error" data-error hidden></p>
+          <button type="submit">Ouvrir Nimba</button>
+        </form>
+        <p class="hint"><a href="#" data-goto="choose">Retour</a></p>
+      </section>
+
+      <section data-view="server-info">
+        <h1 data-server-name>Serveur</h1>
+        <p class="lead">Pour connecter un poste, choisissez ce serveur dans sa liste et vérifiez qu’il affiche ce code :</p>
+        <p class="code" data-code></p>
+        <p class="hint">Adresse sur le Wi-Fi, si la recherche ne le trouve pas : <strong data-addresses>—</strong></p>
+        <h2>Sauvegardes</h2>
+        <p data-backup-status>—</p>
+        <p class="error" data-error hidden></p>
+        <div class="actions">
+          <button data-action="backup-now">Sauvegarder maintenant</button>
+          <button class="secondary" data-action="open-logs">Ouvrir les journaux</button>
+        </div>
+        <p class="hint"><a href="#" data-action="back-to-nimba">Revenir à Nimba</a></p>
+      </section>
+
+      <section data-view="about-connection">
+        <h1>Connexion</h1>
+        <p class="lead" data-connection>—</p>
+        <div class="actions">
+          <button class="secondary" data-goto="change-role">Changer de serveur</button>
+        </div>
+        <p class="hint"><a href="#" data-action="retry">Revenir à Nimba</a></p>
+      </section>
+
+      <section data-view="change-role">
+        <h1>Changer de serveur</h1>
+        <p class="lead">Ce portable oubliera le serveur actuel. Vos dossiers restent sur le serveur.</p>
+        <p class="error" data-error hidden></p>
+        <div class="actions">
+          <button data-action="change-role">Changer de serveur</button>
+          <button class="secondary" data-action="retry">Annuler</button>
+        </div>
+      </section>
+
+      <p class="version" data-version></p>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

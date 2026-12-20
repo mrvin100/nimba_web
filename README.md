@@ -17,6 +17,7 @@ workstations; no service worker, no offline layer.
 | [`AGENTS.md`](AGENTS.md) | Hard engineering rules (stack constraints, commits, env) |
 | [`../app/docs/architecture.md`](../app/docs/architecture.md) | Backend architecture + full API surface this client consumes |
 | This file | Quick start + project structure |
+| [`desktop/README.md`](desktop/README.md) | Windows desktop app (Tauri): install, updates, publishing |
 
 ## 🚀 Quick start
 

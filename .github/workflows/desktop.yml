@@ -1,0 +1,238 @@
+name: Desktop app
+
+# Checks the Windows desktop app on every pull request that touches it (Rust
+# checks, plus a full MSI built and tested on Windows), and builds + publishes
+# the signed MSI when a desktop-v<version> tag is pushed (or when run by hand).
+# See desktop/README.md for the one-time setup.
+
+on:
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+  push:
+    tags:
+      - "desktop-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à publier (ex. 1.0.1)"
+        required: true
+      backend_ref:
+        description: "Branche, tag ou commit de nimba_app à embarquer"
+        default: main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Desktop checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop/src-tauri
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Bundle script
+        working-directory: desktop/scripts
+        run: bash -n bundle-server.sh
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test
+
+  # On a pull request: builds an unsigned MSI with everything inside, runs the
+  # server role end to end on Windows and keeps the MSI as an artifact.
+  # On a tag or by hand: the same, then signs and publishes the release.
+  windows:
+    name: Windows MSI
+    runs-on: windows-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve the version
+        if: env.PUBLISH == 'true'
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#desktop-v}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=desktop-v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check the signing setup
+        if: env.PUBLISH == 'true'
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+        run: |
+          if [ -z "$PRIVATE_KEY" ] || [ -z "$PUBLIC_KEY" ]; then
+            echo "::error::Add the TAURI_SIGNING_PRIVATE_KEY secret and the TAURI_UPDATER_PUBKEY variable first (see desktop/README.md)."
+            exit 1
+          fi
+
+      - name: Write the release configuration
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+          UPDATE_URL: ${{ vars.NIMBA_UPDATE_URL }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const publish = process.env.PUBLISH === "true";
+            const endpoint = process.env.UPDATE_URL || "https://github.com/${{ github.repository }}/releases/latest/download/latest.json";
+            // The server programs are only bundled here; see "Assemble the
+            // server programs". A test build has no signing key, so no update files.
+            const config = { bundle: { resources: { "server/": "server/" } } };
+            if (publish) {
+              config.version = process.env.VERSION;
+              config.plugins = { updater: { pubkey: process.env.PUBLIC_KEY, endpoints: [endpoint] } };
+            } else {
+              config.bundle.createUpdaterArtifacts = false;
+            }
+            fs.writeFileSync("desktop/src-tauri/tauri.release.conf.json", JSON.stringify(config, null, 2));
+          '
+
+      # A pull request bundles the backend branch of the same name, or that of
+      # the branch it targets, when one exists; otherwise main.
+      - name: Pick the backend ref
+        id: backend
+        shell: bash
+        env:
+          INPUT_REF: ${{ github.event.inputs.backend_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          ref="${INPUT_REF:-}"
+          for candidate in "$HEAD_REF" "$BASE_REF"; do
+            if [ -z "$ref" ] && [ -n "$candidate" ] && git ls-remote --exit-code --heads https://github.com/mrvin100/nimba_app.git "$candidate" >/dev/null 2>&1; then
+              ref="$candidate"
+            fi
+          done
+          echo "ref=${ref:-main}" >> "$GITHUB_OUTPUT"
+
+      # The "Serveur" role runs the whole of Nimba on one DRI laptop, so the MSI
+      # carries PostgreSQL, a Java runtime with the API, Node and the web build.
+      - name: Checkout backend
+        uses: actions/checkout@v4
+        with:
+          repository: mrvin100/nimba_app
+          ref: ${{ steps.backend.outputs.ref }}
+          path: backend
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Build the API
+        working-directory: backend
+        shell: bash
+        run: ./gradlew bootJar --no-daemon
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      # A hoisted node_modules gives the standalone build real files instead of
+      # pnpm links, which the installer would not carry.
+      - name: Build the web app
+        shell: bash
+        env:
+          NEXT_OUTPUT: standalone
+        run: |
+          pnpm install --frozen-lockfile --config.node-linker=hoisted
+          pnpm build
+
+      - name: Assemble the server programs
+        shell: bash
+        env:
+          BACKEND_DIR: ${{ github.workspace }}/backend
+          # EDB's PostgreSQL 18 binaries for Windows x86-64; set the variables to
+          # move to a newer minor version and pin its checksum.
+          PG_ZIP_URL: ${{ vars.PG_WINDOWS_ZIP_URL || 'https://sbp.enterprisedb.com/getfile.jsp?fileid=1260824' }}
+          PG_SHA256: ${{ vars.PG_WINDOWS_SHA256 }}
+        run: bash desktop/scripts/bundle-server.sh
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Run the server role on Windows
+        working-directory: desktop/src-tauri
+        shell: bash
+        run: NIMBA_SERVER_BUNDLE="$PWD/server" cargo test -- --ignored the_server_role --nocapture
+
+      - name: Install the Tauri CLI
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build the test MSI
+        if: env.PUBLISH != 'true'
+        working-directory: desktop
+        run: npm run tauri build -- --config src-tauri/tauri.release.conf.json
+
+      - name: Keep the test MSI
+        if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nimba-msi-test
+          path: desktop/src-tauri/target/release/bundle/msi/*.msi
+          retention-days: 7
+
+      - name: Build, sign and publish
+        if: env.PUBLISH == 'true'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # A fixed Nimba address (a bank server, later), built in when set.
+          NIMBA_SERVER_URL: ${{ vars.NIMBA_SERVER_URL }}
+        with:
+          projectPath: desktop
+          tauriScript: npm run tauri
+          args: --config src-tauri/tauri.release.conf.json
+          tagName: ${{ steps.version.outputs.tag }}
+          releaseName: Nimba desktop ${{ steps.version.outputs.version }}
+          releaseBody: Installez le fichier .msi sur chaque portable. Les portables déjà équipés proposent la mise à jour dès qu’ils sont connectés à Internet.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
