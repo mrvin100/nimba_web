@@ -180,14 +180,17 @@ jobs:
           cache: pnpm
 
       # A hoisted node_modules gives the standalone build real files instead of
-      # pnpm links, which the installer would not carry.
+      # pnpm links, which the installer would not carry. On Windows, Turbopack
+      # refuses the help's MDX loader (Node reads its packages through \\?\
+      # paths, which Turbopack takes for files outside the project), so this
+      # build uses webpack.
       - name: Build the web app
         shell: bash
         env:
           NEXT_OUTPUT: standalone
         run: |
           pnpm install --frozen-lockfile --config.node-linker=hoisted
-          pnpm build
+          pnpm build --webpack
 
       - name: Assemble the server programs
         shell: bash
