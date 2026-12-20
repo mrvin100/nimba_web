@@ -71,3 +71,106 @@ button:disabled {
   color: #b42318;
   font-size: 14px;
 }
+section {
+  display: none;
+}
+section.active {
+  display: block;
+}
+h2 {
+  margin: 24px 0 4px;
+  font-size: 16px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.actions button {
+  flex: 1;
+}
+button.secondary {
+  background: #fff;
+  color: #0a5f52;
+  border: 1px solid #c9d3d0;
+}
+button.choice {
+  display: block;
+  text-align: left;
+  background: #fff;
+  color: #1c2b28;
+  border: 1px solid #c9d3d0;
+  padding: 14px;
+}
+button.choice:hover {
+  border-color: #0f8a6e;
+}
+button.choice span {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: 13px;
+  color: #5b6b67;
+}
+.code {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-align: center;
+  color: #0a5f52;
+  margin: 16px 0;
+}
+.servers {
+  list-style: none;
+  padding: 0;
+}
+.servers li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #dde4e2;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.servers li button {
+  width: auto;
+  margin: 0;
+}
+.file-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.file-row span {
+  flex: 1;
+  font-size: 13px;
+  color: #5b6b67;
+  word-break: break-all;
+}
+.file-row button {
+  width: auto;
+  margin: 0;
+}
+.spinner {
+  margin: 24px auto;
+  width: 28px;
+  height: 28px;
+  border: 3px solid #dde4e2;
+  border-top-color: #0f8a6e;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.version {
+  margin-top: 20px;
+  font-size: 12px;
+  color: #9aa6a3;
+  text-align: right;
+}
+a {
+  color: #0a5f52;
+}
