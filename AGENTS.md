@@ -2,9 +2,9 @@
 # Nimba — Frontend Service (AI Agent Instructions)
 
 Web client for Nimba, the internal banking credit-case platform (codename Prodigy).
-Next.js 16 (App Router) + TypeScript, consuming the versioned REST API from the sibling
-`app/` backend. `docs/nimba-mvp-backlog.md` is the source of truth; read the relevant
-`NIMBA-<n>` story in full before implementing.
+Next.js 16 (App Router) + TypeScript, consuming the versioned REST API of
+[nimba_app](https://github.com/mrvin100/nimba_app). It also ships the Windows app
+(`desktop/`). The [roadmap](https://github.com/mrvin100/nimba_app/blob/main/docs/roadmap.md) lists the scope, what is done and what is left.
 
 > **Architecture & patterns** follow the sibling **Tûm web** project's conventions
 > (structure, module layout, best practices). **Tooling/stack choices stay Nimba's** —
@@ -112,15 +112,16 @@ index.ts              barrel
 
 1. **No AI authorship trace** anywhere (commits, PRs, comments, headers).
 2. **Conventional Commits** with a `Refs: NIMBA-<number>` trailer.
-3. **Branching**: one branch per story, `nimba-{number}-{slug}`, from `develop`; squash-merge via PR.
+3. **Branching**: one branch per change, `nimba-{number}-{slug}`, from `main`; merge via pull request.
 4. **No hardcoded config** — env files only.
 5. **No duplicated logic** — colocate Zod schemas with their module; one source of truth via `z.infer`.
 6. **Run before a PR**: `pnpm lint` and `pnpm build` must pass.
 
 ## Key reference files
 
-- `web/CLAUDE.md` — Claude Code instructions (includes this file)
-- `web/README.md` — setup and structure
-- `docs/nimba-mvp-backlog.md` — full backlog
-- `app/` — backend service (Kotlin / Spring Boot)
+- `CLAUDE.md` — Claude Code instructions (includes this file)
+- `README.md` — setup and structure
+- `desktop/README.md` — Windows app
+- [Roadmap](https://github.com/mrvin100/nimba_app/blob/main/docs/roadmap.md) — scope, delivered lots, what is left
+- [nimba_app](https://github.com/mrvin100/nimba_app) — backend service (Kotlin / Spring Boot)
 <!-- END:nimba-web-context -->

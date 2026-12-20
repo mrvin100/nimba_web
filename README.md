@@ -3,7 +3,7 @@
 > Web client for **Nimba**, the internal banking credit-case platform (codename
 > Prodigy). Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind v4 ·
 > shadcn/ui · TanStack Query — consuming the versioned REST API of the sibling
-> [`app/`](../app) Spring Boot service through a same-origin proxy
+> [nimba_app](https://github.com/mrvin100/nimba_app) Spring Boot service through a same-origin proxy
 > (session-cookie auth, no token ever touches the client).
 
 Deliberately a **full web client, not a PWA**: analysts work from bank
@@ -15,7 +15,8 @@ workstations; no service worker, no offline layer.
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | **The layer system** — render/component/hook/service/contract, data flows, guards, UX rules, naming. Read this before adding any feature. |
 | [`AGENTS.md`](AGENTS.md) | Hard engineering rules (stack constraints, commits, env) |
-| [`../app/docs/architecture.md`](../app/docs/architecture.md) | Backend architecture + full API surface this client consumes |
+| [Backend architecture](https://github.com/mrvin100/nimba_app/blob/main/docs/architecture.md) | Backend architecture + full API surface this client consumes |
+| [Roadmap](https://github.com/mrvin100/nimba_app/blob/main/docs/roadmap.md) | Scope, delivered lots, what is left, known limits |
 | This file | Quick start + project structure |
 | [`desktop/README.md`](desktop/README.md) | Windows desktop app (Tauri): install, updates, publishing |
 
@@ -26,7 +27,7 @@ pnpm install
 pnpm dev            # http://localhost:3000 — /api/* proxied to BACKEND_ORIGIN
 ```
 
-Requires the backend running (see [`../app/README.md`](../app/README.md)); first
+Requires the backend running (see [nimba_app](https://github.com/mrvin100/nimba_app#readme)); first
 visit bootstraps the initial administrator. Before any PR:
 
 ```bash
@@ -74,4 +75,4 @@ confirm via `AlertDialog` · auth-state changes hard-navigate · never read
 ## 📄 Conventions
 
 Conventional Commits + `Refs: NIMBA-<n>` · branch `nimba-{n}-{slug}` from
-`develop` · squash-merge via PR · no AI authorship trace anywhere.
+`main` · merge via pull request · no AI authorship trace anywhere.
