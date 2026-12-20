@@ -21,6 +21,7 @@ import {
   uploadOrganizationLogo,
 } from "./admin.service";
 import type { UpdateMembershipsPayload, UserStatusAction } from "./schema";
+import { announceSetPasswordLink } from "@/lib/set-password-link";
 
 /** Query keys for the admin domain (single source for cache invalidation). */
 export const adminKeys = {
@@ -45,7 +46,7 @@ export function useCreateUser() {
   return useApiMutation({
     mutationFn: createUser,
     invalidate: [adminKeys.all],
-    successToast: (created) => `Invitation envoyée à ${created.email}`,
+    onSuccess: (created) => announceSetPasswordLink(created, `Invitation envoyée à ${created.email}`),
   });
 }
 
@@ -61,7 +62,7 @@ export function useSetUserStatus() {
 export function useResetUserPassword() {
   return useApiMutation({
     mutationFn: resetUserPassword,
-    successToast: (user) => `E-mail de réinitialisation envoyé à ${user.email}`,
+    onSuccess: (user) => announceSetPasswordLink(user, `E-mail de réinitialisation envoyé à ${user.email}`),
     errorToast: true,
   });
 }
