@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ensureAdmin, invitationLink } from "../support/api";
 import { ACTORS, ADMIN, PASSWORD } from "../support/env";
@@ -46,6 +47,26 @@ test.describe("Administrateur", () => {
     await page.locator('input[type="file"]').setInputFiles(path.join(__dirname, "..", "fixtures", "afriland-logo.png"));
     await expect(page.getByRole("img", { name: /^Logo / })).toBeVisible();
     await shot(page, testInfo, "admin", "organisation-et-logo");
+  });
+
+  test("installe la licence de l'établissement", async ({ page }, testInfo) => {
+    const licenceFile = process.env.E2E_LICENCE_FILE;
+    test.skip(!licenceFile, "Pas de licence de test pour ce backend (E2E_LICENCE_FILE)");
+    await login(page, ADMIN.email, ADMIN.password);
+    await page.goto("/admin/licence");
+    const mode = page.getByTestId("licence-mode");
+    await appears(mode);
+    if ((await mode.textContent()) !== "Active") {
+      await expect(page.getByTestId("licence-banner")).toBeVisible();
+      await shot(page, testInfo, "admin", "licence-periode-essai");
+      await page.getByTestId("licence-file").setInputFiles(licenceFile!);
+      await expect(page.getByLabel("Installer une licence")).toHaveValue(readFileSync(licenceFile!, "utf8").trim());
+      await page.getByRole("button", { name: "Installer", exact: true }).click();
+      await expect(mode).toHaveText("Active");
+    }
+    await expect(page.getByText("Afriland First Bank Guinée")).toBeVisible();
+    await expect(page.getByTestId("licence-banner")).toBeHidden();
+    await shot(page, testInfo, "admin", "licence-installee");
   });
 
   test("crée un compte par acteur", async ({ page }, testInfo) => {

@@ -164,6 +164,8 @@ export interface UserStats {
   pending: number;
   suspended: number;
   revoked: number;
+  /** Accounts the licence counts: every active account, invited or not. */
+  licensed: number;
   byDepartment: { department: Department; count: number }[];
 }
 

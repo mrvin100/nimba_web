@@ -2,6 +2,7 @@ import {
   Building2,
   ClipboardList,
   FileText,
+  KeyRound,
   Layers,
   LayoutDashboard,
   ScrollText,
@@ -168,6 +169,7 @@ export const WORKSPACES: readonly WorkspaceConfig[] = [
       { label: "Utilisateurs", href: ROUTES.ADMIN_USERS, icon: Users },
       { label: "Journal d'audit", href: ROUTES.ADMIN_AUDIT, icon: ScrollText },
       { label: "Organisation", href: ROUTES.ADMIN_ORGANIZATION, icon: Building2 },
+      { label: "Licence", href: ROUTES.ADMIN_LICENCE, icon: KeyRound },
     ],
   },
 ];
