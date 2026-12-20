@@ -15,6 +15,8 @@ export interface Fmp {
   creditCaseId: string;
   numeroPret: string;
   garantieRef: string | null;
+  /** What the financing is for, ending the committee decision on the printed FMP. */
+  objetFinancement: string | null;
   createdAt: string;
   caseNumber: string;
   clientName: string;
@@ -36,6 +38,7 @@ export interface Fmp {
 export const createFmpSchema = z.object({
   numeroPret: z.string().min(1, "Le numéro de prêt est requis").max(50, "50 caractères maximum"),
   garantieRef: z.string().max(100, "100 caractères maximum").optional(),
+  objetFinancement: z.string().max(500, "500 caractères maximum").optional(),
 });
 
 export type CreateFmpInput = z.infer<typeof createFmpSchema>;

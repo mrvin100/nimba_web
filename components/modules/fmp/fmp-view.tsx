@@ -36,6 +36,7 @@ export function FmpView({ fmp }: Readonly<{ fmp: Fmp }>) {
         <p className="mb-1 text-sm font-medium">En-tête</p>
         <Row label="N° de prêt">{fmp.numeroPret}</Row>
         <Row label="Référence garantie">{fmp.garantieRef ?? "—"}</Row>
+        <Row label="Objet du financement">{fmp.objetFinancement ?? "—"}</Row>
         <Row label="Généré le">{formatDate(fmp.createdAt, "long")}</Row>
       </div>
 

@@ -7,7 +7,7 @@ import { getErrorMessage } from "@/lib/api-error";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useCreateFmp } from "./useFmp";
 import { createFmpSchema, type CreateFmpInput } from "./schema";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 /** The DCM's one-step FMP generation form — a pure extract, so there is nothing to draft or edit afterward. */
@@ -15,7 +15,7 @@ export function FmpGenerateForm({ caseId }: Readonly<{ caseId: string }>) {
   const create = useCreateFmp(caseId);
   const form = useForm<CreateFmpInput>({
     resolver: zodResolver(createFmpSchema),
-    defaultValues: { numeroPret: "", garantieRef: "" },
+    defaultValues: { numeroPret: "", garantieRef: "", objetFinancement: "" },
   });
 
   function onSubmit(values: CreateFmpInput) {
@@ -23,8 +23,8 @@ export function FmpGenerateForm({ caseId }: Readonly<{ caseId: string }>) {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex items-end gap-3">
-      <FieldGroup className="flex flex-1 flex-row gap-3">
+    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3">
+      <FieldGroup className="flex flex-row gap-3">
         <Controller
           control={form.control}
           name="numeroPret"
@@ -48,15 +48,37 @@ export function FmpGenerateForm({ caseId }: Readonly<{ caseId: string }>) {
           )}
         />
       </FieldGroup>
+      <Controller
+        control={form.control}
+        name="objetFinancement"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={field.name}>Objet du financement (optionnel)</FieldLabel>
+            <Input
+              {...field}
+              value={field.value ?? ""}
+              id={field.name}
+              placeholder="l’acquisition de 02 camions citernes pour le transport de carburant"
+              aria-invalid={fieldState.invalid}
+            />
+            <FieldDescription>
+              Imprimé à la fin de la décision du comité : « … sur une durée de 24 mois pour l’acquisition de … ».
+            </FieldDescription>
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
       {form.formState.errors.root && (
         <Field data-invalid>
           <FieldError errors={[form.formState.errors.root]} />
         </Field>
       )}
-      <SubmitButton formState={{ isSubmitting: create.isPending }} pendingLabel="Génération…">
-        <FileText />
-        Générer la FMP
-      </SubmitButton>
+      <div>
+        <SubmitButton formState={{ isSubmitting: create.isPending }} pendingLabel="Génération…">
+          <FileText />
+          Générer la FMP
+        </SubmitButton>
+      </div>
     </form>
   );
 }
