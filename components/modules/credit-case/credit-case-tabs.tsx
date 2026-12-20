@@ -11,6 +11,7 @@ import { AnalysisSheetPanel } from "@/components/modules/analysis-sheet";
 import { FmpPanel } from "@/components/modules/fmp";
 import { GuaranteePanel } from "@/components/modules/guarantee";
 import { PvPanel } from "@/components/modules/pv";
+import { DrcScoringCard } from "@/components/modules/scoring";
 import { WorkflowReviewPanel } from "@/components/modules/workflow";
 import { ClientIdentityCard } from "./client-identity-card";
 import { ConditionsDeBanqueCard } from "./conditions-de-banque-card";
@@ -73,6 +74,7 @@ export function CreditCaseTabs({ caseId, backHref }: Readonly<{ caseId: string; 
         <ClientIdentityCard caseId={caseId} />
         <ConditionsDeBanqueCard caseId={caseId} />
         <WorkflowReviewPanel caseId={caseId} />
+        <DrcScoringCard caseId={caseId} />
         <GuaranteePanel caseId={caseId} />
       </div>
     );

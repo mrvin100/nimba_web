@@ -10,6 +10,7 @@ const dateTimeLong = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeS
 const amount = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 const percent = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 });
 const millions = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+const scoreFormat = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Formats an ISO date (yyyy-MM-dd or full ISO); returns a dash when absent. */
 export function formatDate(value: string | null | undefined, style: "medium" | "long" = "medium"): string {
@@ -47,6 +48,11 @@ export function formatMoney(value: number | null | undefined, currency: string |
 /** Formats an amount in millions for chart axes (e.g. 2,5 M). */
 export function formatMillions(value: number): string {
   return `${millions.format(value / 1_000_000)}\u00A0M`;
+}
+
+/** Formats a score out of 5 with two decimals (e.g. 3,75 / 5). */
+export function formatScore(value: number): string {
+  return `${scoreFormat.format(value)}\u00A0/\u00A05`;
 }
 
 /** Formats a percentage (e.g. 9,5 %); returns a dash alone when absent. */
