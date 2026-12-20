@@ -32,6 +32,11 @@ export async function aide(page: Page, name: string, ...marks: (Locator | Mark)[
   }
 
   await page.evaluate((frames) => {
+    // Toasts are passing feedback that would hide what the capture shows.
+    const quiet = document.createElement("style");
+    quiet.id = "aide-quiet";
+    quiet.textContent = "[data-sonner-toaster]{display:none!important}";
+    document.head.append(quiet);
     const layer = document.createElement("div");
     layer.id = "aide-annotations";
     layer.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483647";
@@ -48,5 +53,8 @@ export async function aide(page: Page, name: string, ...marks: (Locator | Mark)[
 
   mkdirSync(AIDE_DIR, { recursive: true });
   await page.screenshot({ path: path.join(AIDE_DIR, `${name}.png`) });
-  await page.evaluate(() => document.getElementById("aide-annotations")?.remove());
+  await page.evaluate(() => {
+    document.getElementById("aide-annotations")?.remove();
+    document.getElementById("aide-quiet")?.remove();
+  });
 }

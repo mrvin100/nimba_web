@@ -49,7 +49,10 @@ test.describe("DRI", () => {
     }
     await expect(page.getByText(CLIENT.raisonSociale).first()).toBeVisible();
     await shot(page, testInfo, "dri", "registre-des-clients");
-    await aide(page, "clients-registre", page.getByRole("button", { name: "Nouveau client" }), page.getByText(CLIENT.raisonSociale).first());
+    // Creating a client opens its page; the help shows the registry itself.
+    await page.goto("/dri/clients");
+    await expect(page.getByRole("button", { name: "Nouveau client" })).toBeVisible();
+    await aide(page, "clients-registre", page.getByRole("button", { name: "Nouveau client" }), page.getByRole("cell", { name: CLIENT.raisonSociale }));
   });
 
   test("ouvre un dossier de leasing", async ({ page }, testInfo) => {

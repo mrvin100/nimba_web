@@ -31,7 +31,7 @@ export async function reviewAndApprove(
   await expect.poll(async () => statusOf(caseId)).toBe(expectedStatus);
   await openCase(page, workspace, caseId);
   await shot(page, testInfo, who, "dossier-apres-revue");
-  await aide(page, `${who}-apres-revue`);
+  await aide(page, `${who}-apres-revue`, page.locator('[data-slot="card"]', { hasText: "Suivi du dossier" }));
 }
 
 export async function statusOf(caseId: string): Promise<string> {
