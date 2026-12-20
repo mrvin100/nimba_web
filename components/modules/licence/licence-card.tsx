@@ -53,7 +53,7 @@ export function LicenceCard() {
           </Badge>
         </CardTitle>
         <CardDescription>
-          Abonnement annuel de l’établissement, vérifié sur cette installation sans connexion à Internet.
+          Abonnement de l’établissement, vérifié sur cette installation sans connexion à Internet.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -68,7 +68,11 @@ export function LicenceCard() {
               <Fact label="Titulaire" value={data.holder ?? "Aucune licence installée"} />
               <Fact
                 label="Validité"
-                value={data.validFrom ? `du ${formatDate(data.validFrom)} au ${formatDate(data.validUntil)}` : "—"}
+                value={
+                  data.validFrom && data.validUntil
+                    ? `du ${formatDate(data.validFrom)} au ${formatDate(data.validUntil)} (${licenceLength(data.validFrom, data.validUntil)})`
+                    : "—"
+                }
               />
               <Fact
                 label="Comptes actifs"
@@ -125,6 +129,21 @@ export function LicenceCard() {
       </CardContent>
     </Card>
   );
+}
+
+/** The licence's length, in whole months when it is a run of months, else in days. */
+function licenceLength(from: string, until: string): string {
+  const start = new Date(`${from}T00:00:00Z`);
+  const end = new Date(`${until}T00:00:00Z`);
+  const days = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
+  const next = new Date(end.getTime() + 86_400_000);
+  const months =
+    (next.getUTCFullYear() - start.getUTCFullYear()) * 12 + (next.getUTCMonth() - start.getUTCMonth());
+  if (next.getUTCDate() === start.getUTCDate() && months > 0) {
+    if (months % 12 === 0) return months === 12 ? "1 an" : `${months / 12} ans`;
+    return `${months} mois`;
+  }
+  return `${days} jours`;
 }
 
 function Fact({ label, value }: Readonly<{ label: string; value: string }>) {

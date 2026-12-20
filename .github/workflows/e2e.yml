@@ -121,7 +121,7 @@ jobs:
             tool keygen "$keys" > /dev/null
             printf 'Afriland First Bank Guinée\n' > "$keys/holder.txt"
             tool issue --key "$keys/nimba-licence-private.key" --holder-file "$keys/holder.txt" \
-              --from "$(date -u +%F)" --until "$(date -u -d '+1 year' +%F)" --users 10 --out "$keys/afriland.nimba-licence"
+              --from "$(date -u +%F)" --months 12 --users 10 --out "$keys/afriland.nimba-licence"
             export NIMBA_LICENCE_PUBLIC_KEY="$(cat "$keys/nimba-licence-public.key")"
             echo "E2E_LICENCE_FILE=$keys/afriland.nimba-licence" >> "$GITHUB_ENV"
           fi
