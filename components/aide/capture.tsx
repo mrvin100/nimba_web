@@ -16,6 +16,8 @@ export function Capture({ src, alt, legende }: Readonly<{ src: string; alt: stri
         height={height}
         className="rounded-lg border shadow-sm"
         sizes="(min-width: 1024px) 768px, 100vw"
+        // Served as is: small PNGs on the local network, no image work for the laptop server.
+        unoptimized
       />
       {legende ? (
         <figcaption className="mt-2 text-center text-sm text-fd-muted-foreground">{legende}</figcaption>
