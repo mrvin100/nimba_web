@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nimba</title>
+    <link rel="stylesheet" href="setup.css" />
+  </head>
+  <body>
+    <main class="card">
+      <img src="logo.svg" alt="" class="logo" />
+      <h1>Nimba</h1>
+      <p class="lead">Saisissez l’adresse du serveur Nimba de votre banque. Elle vous est donnée par votre service informatique.</p>
+      <form id="server-form" novalidate>
+        <label for="server-url">Adresse du serveur</label>
+        <input id="server-url" name="url" type="url" placeholder="https://nimba.banque.local" autocomplete="url" required />
+        <p id="error" class="error" role="alert" hidden></p>
+        <button type="submit" id="submit">Ouvrir Nimba</button>
+      </form>
+      <p class="hint">Vous pourrez la changer plus tard depuis le menu Nimba › Changer de serveur.</p>
+    </main>
+    <script src="setup.js"></script>
+  </body>
+</html>

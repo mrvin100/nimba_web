@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The bundled setup page only: the Nimba server's own pages get no access to the desktop.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

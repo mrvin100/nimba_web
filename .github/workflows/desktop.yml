@@ -1,0 +1,138 @@
+name: Desktop app
+
+# Checks the Windows desktop client on every pull request that touches it, and
+# builds + publishes the signed MSI when a desktop-v<version> tag is pushed
+# (or when run by hand). See desktop/README.md for the one-time setup.
+
+on:
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+  push:
+    tags:
+      - "desktop-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à publier (ex. 1.0.1)"
+        required: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Desktop checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop/src-tauri
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test
+
+  release:
+    name: Build and publish the MSI
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve the version
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#desktop-v}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=desktop-v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check the signing setup
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+        run: |
+          if [ -z "$PRIVATE_KEY" ] || [ -z "$PUBLIC_KEY" ]; then
+            echo "::error::Add the TAURI_SIGNING_PRIVATE_KEY secret and the TAURI_UPDATER_PUBKEY variable first (see desktop/README.md)."
+            exit 1
+          fi
+
+      - name: Write the release configuration
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+          UPDATE_URL: ${{ vars.NIMBA_UPDATE_URL }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const endpoint = process.env.UPDATE_URL || "https://github.com/${{ github.repository }}/releases/latest/download/latest.json";
+            const config = {
+              version: process.env.VERSION,
+              plugins: { updater: { pubkey: process.env.PUBLIC_KEY, endpoints: [endpoint] } },
+            };
+            fs.writeFileSync("desktop/src-tauri/tauri.release.conf.json", JSON.stringify(config, null, 2));
+          '
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Install the Tauri CLI
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build, sign and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # The bank's server, built in as the default address (optional).
+          NIMBA_SERVER_URL: ${{ vars.NIMBA_SERVER_URL }}
+        with:
+          projectPath: desktop
+          tauriScript: npm run tauri
+          args: --config src-tauri/tauri.release.conf.json
+          tagName: ${{ steps.version.outputs.tag }}
+          releaseName: Nimba desktop ${{ steps.version.outputs.version }}
+          releaseBody: Installez le fichier .msi. Les postes déjà équipés proposent la mise à jour au prochain démarrage.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true

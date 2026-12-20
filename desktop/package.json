@@ -1,0 +1,14 @@
+{
+  "name": "nimba-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Nimba desktop client for Windows (Tauri): opens the bank's Nimba server and updates itself.",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}
