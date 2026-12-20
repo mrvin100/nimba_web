@@ -15,7 +15,9 @@ On first start the app asks how this laptop is used:
   `127.0.0.1` only (ports 54329, 18080, 13000). Other laptops reach them
   through one encrypted gateway on port 8443. The server starts with Windows
   (in the background) and keeps running when its window is closed; the tray
-  icon reopens it. Data lives in `%LOCALAPPDATA%\com.nimba.desktop\server`.
+  icon reopens it. Data lives in `%LOCALAPPDATA%\com.nimba.desktop\server`. While it serves, the app keeps
+  Windows from going to sleep (closing the lid still follows Windows' power
+  settings).
 - **« Me connecter au serveur de ma direction »**: the app lists the servers
   it finds on the Wi-Fi (mDNS, `_nimba._tcp`), or takes an address typed by
   hand when the hotspot hides them. The user checks that the code shown
@@ -83,15 +85,20 @@ certificate, so the Postes find it again without a new pairing.
 
 ## Publishing a version
 
-Push a tag, or run the « Desktop app » workflow by hand with a version (and,
-optionally, the nimba_app branch to bundle):
+One version covers the API, the web app and the Windows app. Tag nimba_app
+first (its Release workflow publishes the API, see its `docs/release.md`), then
+push the same tag here, or run the « Desktop app » workflow by hand with a
+version (and, optionally, another nimba_app branch to bundle):
 
 ```bash
-git tag desktop-v1.0.0
-git push origin desktop-v1.0.0
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-The workflow builds the API from nimba_app, the web app in standalone mode and
+The release opens with a short guide in French, followed by the notes GitHub
+generates from the merged pull requests.
+
+The workflow builds the API from nimba_app at that tag, the web app in standalone mode and
 a trimmed Java runtime (`scripts/jre-modules.txt`), takes PostgreSQL and Node,
 assembles them with `scripts/bundle-server.sh` and builds the MSI on Windows.
 It signs the update and publishes a GitHub release with the `.msi` and

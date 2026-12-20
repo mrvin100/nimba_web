@@ -2,8 +2,9 @@ name: Desktop app
 
 # Checks the Windows desktop app on every pull request that touches it (Rust
 # checks, plus a full MSI built and tested on Windows), and builds + publishes
-# the signed MSI when a desktop-v<version> tag is pushed (or when run by hand).
-# See desktop/README.md for the one-time setup.
+# the signed MSI when a v<version> tag is pushed (or when run by hand). The MSI
+# bundles the API released in nimba_app under the same tag, so tag nimba_app
+# first. See desktop/README.md for the one-time setup.
 
 on:
   pull_request:
@@ -12,15 +13,15 @@ on:
       - ".github/workflows/desktop.yml"
   push:
     tags:
-      - "desktop-v*"
+      - "v*"
   workflow_dispatch:
     inputs:
       version:
         description: "Version à publier (ex. 1.0.1)"
         required: true
       backend_ref:
-        description: "Branche, tag ou commit de nimba_app à embarquer"
-        default: main
+        description: "Branche, tag ou commit de nimba_app à embarquer (par défaut le tag v<version>)"
+        default: ""
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -85,10 +86,10 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             VERSION="${{ github.event.inputs.version }}"
           else
-            VERSION="${GITHUB_REF_NAME#desktop-v}"
+            VERSION="${GITHUB_REF_NAME#v}"
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=desktop-v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Check the signing setup
         if: env.PUBLISH == 'true'
@@ -134,8 +135,17 @@ jobs:
           INPUT_REF: ${{ github.event.inputs.backend_ref }}
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
           ref="${INPUT_REF:-}"
+          # A release bundles the API released under the same tag.
+          if [ -z "$ref" ] && [ "$PUBLISH" = "true" ]; then
+            if ! git ls-remote --exit-code --tags https://github.com/mrvin100/nimba_app.git "$RELEASE_TAG" >/dev/null 2>&1; then
+              echo "::error::Tag nimba_app with $RELEASE_TAG first (see docs/release.md there)."
+              exit 1
+            fi
+            ref="$RELEASE_TAG"
+          fi
           for candidate in "$HEAD_REF" "$BASE_REF"; do
             if [ -z "$ref" ] && [ -n "$candidate" ] && git ls-remote --exit-code --heads https://github.com/mrvin100/nimba_app.git "$candidate" >/dev/null 2>&1; then
               ref="$candidate"
@@ -217,6 +227,21 @@ jobs:
           path: desktop/src-tauri/target/release/bundle/msi/*.msi
           retention-days: 7
 
+      # The release carries a short guide, then the notes GitHub generates from
+      # the merged pull requests; the build below adds the installer to it.
+      - name: Create the release
+        if: env.PUBLISH == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Nimba $VERSION" --generate-notes \
+              --notes "Installez Nimba_${VERSION}_x64_fr-FR.msi sur chaque portable. Les portables déjà équipés proposent la mise à jour dès qu’ils sont connectés à Internet. Le serveur embarque l’API $TAG de nimba_app."
+          fi
+
       - name: Build, sign and publish
         if: env.PUBLISH == 'true'
         uses: tauri-apps/tauri-action@v0
@@ -231,8 +256,7 @@ jobs:
           tauriScript: npm run tauri
           args: --config src-tauri/tauri.release.conf.json
           tagName: ${{ steps.version.outputs.tag }}
-          releaseName: Nimba desktop ${{ steps.version.outputs.version }}
-          releaseBody: Installez le fichier .msi sur chaque portable. Les portables déjà équipés proposent la mise à jour dès qu’ils sont connectés à Internet.
+          releaseName: Nimba ${{ steps.version.outputs.version }}
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true

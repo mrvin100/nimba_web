@@ -24,6 +24,8 @@ export default defineConfig({
     locale: "fr-FR",
     timezoneId: "Africa/Conakry",
     viewport: { width: 1440, height: 900 },
+    // Date pickers follow the browser's language, not the page locale.
+    launchOptions: { args: ["--lang=fr-FR"] },
     actionTimeout: 20_000,
     navigationTimeout: 30_000,
     screenshot: "only-on-failure",

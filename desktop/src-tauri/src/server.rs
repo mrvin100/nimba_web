@@ -402,6 +402,24 @@ impl State {
     }
 }
 
+/// Keeps the computer from going to sleep while the server role runs, since the
+/// postes lose Nimba as soon as it sleeps. The screen may still turn off, and
+/// closing the lid follows Windows' own power settings. Windows ties the request
+/// to the calling thread, so a dedicated thread makes it and stays alive.
+pub fn stay_awake() {
+    #[cfg(windows)]
+    std::thread::spawn(|| {
+        use windows_sys::Win32::System::Power::{
+            SetThreadExecutionState, ES_CONTINUOUS, ES_SYSTEM_REQUIRED,
+        };
+        // SAFETY: a plain Win32 call with flag arguments only.
+        unsafe { SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED) };
+        loop {
+            std::thread::park();
+        }
+    });
+}
+
 /// The addresses of this laptop on its networks, to show on the pairing page.
 pub fn local_addresses() -> Vec<String> {
     let Ok(socket) = std::net::UdpSocket::bind("0.0.0.0:0") else {
