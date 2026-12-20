@@ -34,18 +34,20 @@ const tradeColumns: ColumnDef<Trade>[] = [
   },
 ];
 
-/** Today's date in the ISO form a `<input type="date">` expects (local time). */
-function todayIso(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+/**
+ * The first échéance's due date (ISO): the bank's model prints it as the
+ * acceptance date on every traité (« Kaloum, le 05 Juin 2026 »).
+ */
+function firstDueDate(trades: Trade[]): string {
+  return trades.map((trade) => trade.dueDate).sort()[0] ?? "";
 }
 
 /** The generated trades plus the export actions (Word with its signature date, CSV). */
 export function TradesTable({ caseId, trades }: { caseId: string; trades: Trade[] }) {
-  // Printed on every traité's acceptance line; pre-filled with the download day
-  // so the common case needs no interaction. Cleared, the backend applies the
-  // same default server-side.
-  const [signatureDate, setSignatureDate] = useState(todayIso);
+  // Printed on every traité's acceptance line; pre-filled with the first
+  // échéance's due date, as on the bank's model, so the common case needs no
+  // interaction. Cleared, the backend applies the same default server-side.
+  const [signatureDate, setSignatureDate] = useState(() => firstDueDate(trades));
 
   return (
     <div className="space-y-4">
@@ -56,7 +58,7 @@ export function TradesTable({ caseId, trades }: { caseId: string; trades: Trade[
         <div className="flex flex-wrap items-end gap-2">
           <div className="space-y-1">
             <Label htmlFor="signature-date" className="text-xs text-muted-foreground">
-              Date de signature des traités
+              Date d’acceptation des traités
             </Label>
             <Input
               id="signature-date"

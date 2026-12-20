@@ -48,6 +48,7 @@ test.describe("DCM · PV et mise en place", () => {
     const generate = page.getByRole("button", { name: "Générer la FMP" });
     if (await appears(generate)) {
       await page.getByLabel("N° de prêt").fill("PRT-2026-0001");
+      await page.getByLabel(/Objet du financement/).fill("l’acquisition de 02 camions citernes pour le transport de carburant");
       await shot(page, testInfo, "dcm", "fmp-a-generer");
       await generate.click();
     }
