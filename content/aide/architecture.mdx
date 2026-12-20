@@ -1,0 +1,39 @@
+---
+title: Comment Nimba fonctionne
+description: Où sont les données, comment les postes se parlent, comment tout est protégé.
+---
+
+## Un serveur, des postes
+
+Nimba fonctionne sur les ordinateurs portables de la direction, sans le réseau de la banque et sans cloud.
+
+- **Le serveur :** un portable qui garde les données. Il fait tourner la base de données, le service Nimba et l’application, uniquement pour lui-même (adresse `127.0.0.1`).
+- **Les postes :** les autres portables. Ils rejoignent le serveur par le même Wi-Fi ou par le point d’accès d’un téléphone.
+- **Le lien :** une seule porte d’entrée chiffrée sur le serveur, le port **8443**. Les postes trouvent le serveur tout seuls sur le Wi-Fi ; si le point d’accès les isole, on peut saisir son adresse.
+
+```text
+Poste DRI ─┐
+Poste DCM ─┼── Wi-Fi ou point d'accès, chiffré (TLS 1.3) ──► Portable serveur ──► Clé USB
+Poste DRC ─┘                                                  (données)          (sauvegardes chiffrées)
+```
+
+## Les données
+
+- Sur le serveur, dans `%LOCALAPPDATA%\com.nimba.desktop\server`.
+- Les postes n’en gardent aucune copie : ils affichent ce que le serveur leur envoie.
+- La base n’est pas chiffrée par Nimba : activez le chiffrement de l’appareil ou BitLocker sur le portable serveur.
+
+## La sécurité
+
+- **Entre les portables :** chiffrement TLS 1.3. Chaque poste ne fait confiance qu’au certificat du serveur, confirmé par le code de jumelage. Un autre portable qui se ferait passer pour le serveur est refusé.
+- **Les comptes :** chaque utilisateur a son compte, son rôle et sa direction. Toutes les actions sensibles sont dans le [journal d’audit](/aide/administration/journal-audit).
+- **Les sauvegardes :** chiffrées avec la phrase de sauvegarde. Sans elle, une sauvegarde est illisible. Voir [Sauvegardes](/aide/administration/sauvegardes).
+- **La licence :** elle fixe la durée d’utilisation et le nombre d’utilisateurs. Voir [Licence](/aide/administration/licence).
+
+## Les mises à jour
+
+Nimba vérifie s’il existe une nouvelle version et propose de l’installer. Chaque version est signée : une version qui ne viendrait pas de l’éditeur est refusée.
+
+## Plus tard, un serveur de la banque
+
+Le service et l’application existent aussi en conteneurs (Docker). Si la banque met un serveur à disposition, on y restaure la dernière sauvegarde, puis une mise à jour fait pointer tous les portables vers ce serveur. Les données et l’historique sont conservés.

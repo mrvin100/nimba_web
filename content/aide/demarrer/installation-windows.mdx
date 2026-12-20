@@ -1,0 +1,113 @@
+---
+title: Installer Nimba sur les portables
+description: Un portable garde les données, les autres s’y relient par le Wi-Fi.
+roles: [Administrateur, Membres de la direction]
+---
+
+Nimba s’installe sur les portables des membres de la direction avec un seul fichier, `Nimba_1.0.0_x64_fr-FR.msi`, pour Windows 10 et 11.
+
+- **Le portable serveur** garde les données de toute l’équipe : la base, les documents et les sauvegardes. Il doit rester allumé pendant les heures de travail.
+- **Les postes** sont les autres portables. Ils ouvrent Nimba sur le portable serveur, par le Wi-Fi ou le point d’accès que tout le monde partage.
+
+Rien ne passe par le réseau de la banque ni par Internet, sauf les mises à jour.
+
+## Installer le fichier
+
+<Steps>
+<Step>
+
+Copiez le fichier `.msi` sur le portable, par exemple depuis une clé USB, puis double-cliquez dessus.
+
+</Step>
+<Step>
+
+Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Cet avertissement apparaît tant que le fichier n’est pas signé par un certificat.
+
+</Step>
+<Step>
+
+Ouvrez **Nimba** depuis le menu Démarrer. Au premier lancement, Nimba demande le rôle de ce portable.
+
+</Step>
+</Steps>
+
+<Capture src="windows-choix-du-role.png" alt="Écran de bienvenue avec les trois choix" legende="A : poste · B : portable serveur · C : restaurer une sauvegarde" />
+
+## Installer le portable serveur (une seule fois)
+
+<Steps>
+<Step>
+
+Choisissez **Ce portable garde les données (serveur)**.
+
+</Step>
+<Step>
+
+Donnez un nom au serveur (par exemple « DRI »), puis une **phrase de sauvegarde** d’au moins 10 caractères, deux fois.
+
+<Callout type="warn" title="Notez la phrase de sauvegarde en lieu sûr">
+  Elle chiffre toutes les sauvegardes. Sans elle, personne ne peut les relire, même pas l’éditeur de Nimba.
+</Callout>
+
+</Step>
+<Step>
+
+Cliquez sur **Créer le serveur**. Nimba prépare la base, puis ouvre l’écran de connexion.
+
+</Step>
+<Step>
+
+Quand Windows demande si Nimba peut accepter des connexions, cliquez sur **Autoriser** pour les réseaux privés. Sans cela, les postes ne trouvent pas le serveur.
+
+</Step>
+</Steps>
+
+<Capture src="windows-creer-le-serveur.png" alt="Formulaire de création du serveur" />
+
+Ensuite, le portable serveur démarre Nimba avec Windows. Fermer la fenêtre laisse Nimba tourner, avec son icône dans la barre des tâches. Tant que Nimba sert, Windows ne se met pas en veille. Fermer le capot suit les réglages d’alimentation de Windows : laissez le capot ouvert pendant les heures de travail.
+
+<Callout type="warn" title="Protégez le disque du portable serveur">
+  Les données de la banque sont sur ce disque. Activez le chiffrement de l’appareil ou BitLocker : **Paramètres** › **Confidentialité et sécurité** › **Chiffrement de l’appareil**.
+</Callout>
+
+## Relier un poste
+
+Le poste et le portable serveur doivent être sur le même Wi-Fi ou point d’accès, et Nimba doit être ouvert sur le serveur.
+
+<Steps>
+<Step>
+
+Sur le poste, choisissez **Me connecter au serveur de ma direction**. Nimba cherche les serveurs sur le Wi-Fi.
+
+</Step>
+<Step>
+
+Cliquez sur **Choisir** à côté du serveur. Si aucun serveur n’apparaît (certains points d’accès isolent les appareils), tapez l’adresse affichée sur le portable serveur.
+
+<Capture src="windows-trouver-le-serveur.png" alt="Liste des serveurs trouvés sur le Wi-Fi" />
+
+</Step>
+<Step>
+
+Comparez le code affiché avec celui du portable serveur (menu **Nimba** › **Connexion des postes et sauvegardes**). S’ils sont identiques, cliquez sur **Le code est le même**.
+
+<Capture src="windows-verifier-le-code.png" alt="Vérification du code d’appairage" />
+
+<Callout type="error" title="Si le code est différent">
+  Cliquez sur **Il est différent** et prévenez l’administrateur : un autre appareil se fait peut-être passer pour le serveur.
+</Callout>
+
+</Step>
+</Steps>
+
+Les échanges entre le poste et le serveur sont chiffrés. Si l’adresse du serveur change (autre point d’accès), le poste le retrouve tout seul.
+
+## L’écran du portable serveur
+
+Sur le portable serveur, le menu **Nimba** › **Connexion des postes et sauvegardes** affiche le code d’appairage, les adresses du serveur et l’état des sauvegardes.
+
+<Capture src="windows-etat-du-serveur.png" alt="Code d’appairage, adresses et sauvegardes du serveur" />
+
+## Mises à jour
+
+Dès qu’un portable est connecté à Internet, Nimba vérifie s’il existe une nouvelle version. Il propose alors **Installer** ou **Plus tard**. **Installer** télécharge la mise à jour signée, l’installe et relance Nimba. Le portable serveur arrête proprement la base avant d’installer.

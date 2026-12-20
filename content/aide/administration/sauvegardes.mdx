@@ -1,0 +1,45 @@
+---
+title: Sauvegardes et restauration
+description: La sauvegarde chiffrée sur clé USB, et repartir d’une sauvegarde sur un autre portable.
+roles: [Administrateur, Portable serveur]
+---
+
+## La sauvegarde quotidienne
+
+Quand une clé USB est branchée sur le portable serveur, Nimba y écrit une sauvegarde par jour, dans le dossier `NimbaSauvegardes` de la clé. Chaque fichier `.nimba` contient la base, les documents, les échéanciers et le certificat du serveur. Il est chiffré avec la phrase de sauvegarde choisie à la création du serveur. Nimba garde les 14 dernières sauvegardes sur la clé.
+
+La base elle-même reste sur le portable serveur : la clé ne sert qu’aux sauvegardes.
+
+<Capture src="windows-etat-du-serveur.png" alt="État des sauvegardes sur le portable serveur" legende="1 : code d’appairage · 2 : sauvegarder maintenant" />
+
+Pour sauvegarder tout de suite, ouvrez le menu **Nimba** › **Connexion des postes et sauvegardes**, puis cliquez sur **Sauvegarder maintenant**.
+
+<Callout type="warn" title="Rangez la clé à part">
+  Gardez la clé USB ailleurs que le portable serveur, pour qu’un vol ou une panne n’emporte pas les deux.
+</Callout>
+
+## Repartir d’une sauvegarde
+
+Si le portable serveur est perdu ou en panne, un autre portable de la direction devient serveur à partir de la dernière sauvegarde.
+
+<Steps>
+<Step>
+
+Installez Nimba sur ce portable et choisissez **Restaurer une sauvegarde et devenir serveur**.
+
+</Step>
+<Step>
+
+Cliquez sur **Choisir…** et sélectionnez le fichier `.nimba` le plus récent sur la clé.
+
+</Step>
+<Step>
+
+Saisissez la phrase de sauvegarde, puis cliquez sur **Restaurer et devenir serveur**.
+
+</Step>
+</Steps>
+
+<Capture src="windows-restaurer.png" alt="Restauration d’une sauvegarde" />
+
+Le nouveau serveur garde le même certificat : les postes le retrouvent sans nouvel appairage. Les modifications faites après la dernière sauvegarde sont perdues.

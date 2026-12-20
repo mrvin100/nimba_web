@@ -1,0 +1,48 @@
+---
+title: Licence
+description: Installer la licence de l’établissement et comprendre ce qu’elle couvre.
+roles: [Administrateur]
+---
+
+Nimba fonctionne avec une **licence** que l’éditeur remet à l’établissement, sous la forme d’un fichier `.nimba-licence`. Elle indique l’établissement, sa période (un an, six mois, 120 jours…) et le nombre maximum de comptes actifs. Nimba la vérifie sur place, sans Internet.
+
+## Installer la licence
+
+<Steps>
+<Step>
+
+Ouvrez **Administration** › **Licence**.
+
+</Step>
+<Step>
+
+Cliquez sur **Choisir le fichier** et sélectionnez le fichier `.nimba-licence`. Vous pouvez aussi coller son texte dans le cadre.
+
+</Step>
+<Step>
+
+Cliquez sur **Installer**. L’état passe à **Active** et l’écran affiche le titulaire, la période, sa durée et le nombre de comptes.
+
+</Step>
+</Steps>
+
+<Capture src="admin-licence-essai.png" alt="Écran Licence pendant la période d’essai" legende="1 : bandeau d’alerte · 2 : choisir le fichier · 3 : installer" />
+
+<Capture src="admin-licence-installee.png" alt="Licence installée" />
+
+## Les étapes d’une licence
+
+| Situation | Ce que fait Nimba |
+| --- | --- |
+| Nouvelle installation, sans licence | 30 jours d’essai, sans plafond de comptes. Un bandeau l’indique en haut de chaque page. |
+| Licence en cours | Tout fonctionne. Un bandeau prévient pendant les 30 derniers jours. |
+| Licence terminée depuis moins de 30 jours | Période de grâce : tout fonctionne encore, avec un bandeau rouge. |
+| Essai ou grâce terminés | **Lecture seule** : on consulte les dossiers, mais on ne peut plus rien modifier. |
+
+En lecture seule, la connexion, le profil, les notifications et l’installation d’une nouvelle licence restent possibles. Installer la nouvelle licence rétablit tout aussitôt.
+
+<Callout title="Renouveler">
+  Le renouvellement est une nouvelle licence. Installez-la à partir de sa date de début : une licence qui commence plus tard est refusée jusqu’à ce jour-là.
+</Callout>
+
+La licence est enregistrée dans la base, donc elle fait partie des sauvegardes et suit une restauration sur un autre portable.

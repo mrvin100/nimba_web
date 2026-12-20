@@ -19,6 +19,9 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
+    "fumadocs-core": "17.0.3",
+    "fumadocs-mdx": "16.1.6",
+    "fumadocs-ui": "17.0.3",
     "ky": "^1.7.4",
     "lucide-react": "^1.21.0",
     "next": "16.2.9",
@@ -38,6 +41,7 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
+    "@types/mdx": "^2.0.14",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

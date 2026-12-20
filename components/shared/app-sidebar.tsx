@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { CircleHelp } from "lucide-react";
 import { useSession } from "@/components/modules/identity";
 import type { WorkspaceConfig } from "./workspace-registry";
 import { SidebarNav } from "./sidebar-nav";
@@ -10,8 +12,12 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { ROUTES } from "@/lib/constants";
 
 interface AppSidebarProps {
   /** The workspace currently being viewed. */
@@ -39,6 +45,16 @@ export function AppSidebar({ active, workspaces }: Readonly<AppSidebarProps>) {
         <SidebarNav items={navItems} department={active.department} />
       </SidebarContent>
       <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild tooltip="Aide">
+              <Link href={ROUTES.AIDE}>
+                <CircleHelp />
+                <span>Aide</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <UserMenu />
       </SidebarFooter>
       <SidebarRail />

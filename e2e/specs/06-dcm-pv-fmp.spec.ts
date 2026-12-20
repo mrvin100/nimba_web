@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ensureCaseAt } from "../support/api";
 import { PASSWORD, actor } from "../support/env";
+import { aide } from "../support/aide";
 import { shot } from "../support/shots";
 import { appears, login, openCase } from "../support/ui";
 
@@ -24,6 +25,7 @@ test.describe("DCM · PV et mise en place", () => {
     if (await appears(generate)) {
       await page.getByLabel("Date de séance").fill("2026-12-19");
       await shot(page, testInfo, "dcm", "pv-a-generer");
+      await aide(page, "pv-generer", page.getByLabel("Date de séance"), generate);
       await generate.click();
     }
     await expect(page.getByRole("button", { name: "Finaliser le PV" })).toBeVisible();
@@ -36,11 +38,20 @@ test.describe("DCM · PV et mise en place", () => {
     await page.getByRole("button", { name: "Enregistrer le brouillon" }).click();
     await expect(page.getByRole("button", { name: "Finaliser le PV" })).toBeEnabled();
     await shot(page, testInfo, "dcm", "pv-brouillon");
+    await aide(
+      page,
+      "pv-brouillon",
+      page.getByLabel("Rapporteur"),
+      page.getByLabel("Président"),
+      page.getByRole("button", { name: "Enregistrer le brouillon" }),
+      page.getByRole("button", { name: "Finaliser le PV" }),
+    );
     await page.getByRole("button", { name: "Finaliser le PV" }).click();
     await shot(page, testInfo, "dcm", "pv-confirmation-finalisation");
     await page.getByRole("alertdialog").getByRole("button", { name: "Finaliser" }).click();
     await expect(page.getByText(/Finalisé/).first()).toBeVisible();
     await shot(page, testInfo, "dcm", "pv-finalise");
+    await aide(page, "pv-finalise");
   });
 
   test("génère la fiche de mise en place", async ({ page }, testInfo) => {
@@ -50,9 +61,11 @@ test.describe("DCM · PV et mise en place", () => {
       await page.getByLabel("N° de prêt").fill("PRT-2026-0001");
       await page.getByLabel(/Objet du financement/).fill("l’acquisition de 02 camions citernes pour le transport de carburant");
       await shot(page, testInfo, "dcm", "fmp-a-generer");
+      await aide(page, "fmp-generer", page.getByLabel("N° de prêt"), page.getByLabel(/Objet du financement/), generate);
       await generate.click();
     }
     await expect(page.getByText("Extraite du PV finalisé.")).toBeVisible();
     await shot(page, testInfo, "dcm", "fmp-generee");
+    await aide(page, "fmp-generee");
   });
 });

@@ -1,0 +1,53 @@
+---
+title: 2. Tableau d’amortissement et traités
+description: Importer l’échéancier, le vérifier, puis générer les traités.
+roles: [DRI]
+---
+
+## Importer l’échéancier
+
+<Steps>
+<Step>
+
+Dans le menu du dossier, à gauche, ouvrez **Amortissement**, puis l’onglet **Échéancier & traités**.
+
+</Step>
+<Step>
+
+Glissez le fichier dans le cadre, ou cliquez dessus pour le choisir.
+
+<Capture src="ta-importer.png" alt="Import de l’échéancier" />
+
+</Step>
+<Step>
+
+Cliquez sur **Prévisualiser**. Nimba affiche le tableau tel qu’il l’a lu, avec le format reconnu, et signale chaque ligne en erreur.
+
+</Step>
+<Step>
+
+Si tout est juste, cliquez sur **Importer définitivement**.
+
+<Capture src="ta-apercu.png" alt="Aperçu de l’échéancier avant import" />
+
+</Step>
+</Steps>
+
+### Fichiers acceptés
+
+- **Excel :** classeur `.xlsx` ou `.xls`. Si le classeur a plusieurs feuilles (« 12 Mois », « 24 Mois »…), l’aperçu permet de choisir la feuille.
+- **CSV et texte :** tous les « Enregistrer sous » d’Excel. Le séparateur peut être le point-virgule, la virgule ou la tabulation, et l’encodage UTF-8 ou Windows.
+- **Colonnes :** N°, Date, Intérêt, Équipement, Assurance, Tracking, Immatriculation, Capital, Loyer HT, Taxes, Loyer TTC et, si besoin, Capital restant dû. Leur ordre importe peu. La dernière ligne peut être la valeur résiduelle (VR).
+- **Dates :** `JJ/MM/AAAA`. Les formats `AAAA-MM-JJ` et l’export anglais d’Excel sont aussi reconnus.
+
+## Générer les traités
+
+Cliquez sur **Générer les traités**. Nimba crée une traite par échéance, au montant du loyer TTC. **Voir les traités générés** les liste, et chaque traite s’exporte en Word.
+
+<Capture src="traites-generer.png" alt="Bouton de génération des traités" />
+
+<Capture src="traites-generes.png" alt="Liste des traités générés" />
+
+La date d’acceptation des traités est par défaut la date de la première échéance. L’onglet **Vue d’ensemble** résume le financement : montant, durée, échéances payées et à venir.
+
+<Capture src="ta-vue-ensemble.png" alt="Vue d’ensemble du financement" />

@@ -109,9 +109,14 @@ export function LoginForm() {
             </p>
           ) : (
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              Pas d&apos;accès ou un problème de connexion ? Contactez la DSI (administration).
+              Pas d&apos;accès ou un problème de connexion ? Contactez votre administrateur Nimba.
             </p>
           )}
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            <Link href={ROUTES.AIDE} className="underline underline-offset-4">
+              Aide : comment utiliser Nimba
+            </Link>
+          </p>
         </form>
       </CardContent>
     </Card>

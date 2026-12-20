@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { ensureCaseAt } from "../support/api";
 import { PASSWORD, actor } from "../support/env";
 import { statusOf } from "../support/review";
+import { aide } from "../support/aide";
 import { shot } from "../support/shots";
 import { login, openCase } from "../support/ui";
 
@@ -17,6 +18,7 @@ test.describe("DCM · envoi au comité", () => {
     await login(page, actor("dcm").email, PASSWORD);
     await openCase(page, "dcm", caseId);
     await shot(page, testInfo, "dcm", "verification-avant-comite");
+    await aide(page, "dcm-envoi-comite", page.getByRole("button", { name: "Envoyer au comité", exact: true }));
     await page.getByRole("button", { name: "Envoyer au comité", exact: true }).first().click();
     await shot(page, testInfo, "dcm", "confirmation-envoi-comite");
     const dialog = page.getByRole("dialog");

@@ -1,0 +1,38 @@
+---
+title: Dépannage
+description: Les problèmes courants et leur solution.
+---
+
+## Un poste ne trouve pas le serveur
+
+- Vérifiez que les deux portables sont sur le **même Wi-Fi** ou le même point d’accès.
+- Beaucoup de points d’accès de téléphone isolent les appareils entre eux. Sur le serveur, ouvrez **Connexion des postes et sauvegardes** et notez son adresse, puis saisissez-la sur le poste.
+- Vérifiez que le serveur est allumé et que Nimba tourne (icône près de l’horloge).
+
+## Windows a demandé d’autoriser Nimba et j’ai refusé
+
+Le pare-feu bloque alors les postes. Dans **Pare-feu Windows Defender › Autoriser une application**, cochez Nimba pour les réseaux privés.
+
+## « Windows a protégé votre ordinateur » à l’installation
+
+Cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Ce message disparaîtra quand l’installateur sera signé par un certificat d’éditeur.
+
+## Le code affiché sur le poste ne correspond pas
+
+N’allez pas plus loin : ce n’est pas votre serveur. Vérifiez que vous êtes sur le bon Wi-Fi, puis recommencez la recherche.
+
+## Le serveur s’endort ou se coupe
+
+Tant qu’il sert, Nimba empêche la mise en veille. En revanche, fermer le capot suit les réglages de Windows : laissez le capot ouvert, ou réglez **Lorsque je ferme le capot** sur « Ne rien faire » quand il est branché.
+
+## Nimba est en lecture seule
+
+La licence a expiré et la période de grâce est passée. Les données restent consultables, mais rien ne peut être modifié. Un administrateur installe une nouvelle licence : voir [Licence](/aide/administration/licence).
+
+## J’ai oublié la phrase de sauvegarde
+
+Le serveur la garde dans le gestionnaire d’identifiants de Windows, donc les sauvegardes continuent. En revanche, personne ne peut lire une sauvegarde sans elle, pas même l’éditeur : une restauration devient impossible. Prévenez l’éditeur tant que le serveur fonctionne, ses données sont intactes.
+
+## J’ai oublié mon mot de passe
+
+Demandez à votre administrateur Nimba : dans **Utilisateurs**, le menu **Actions** de votre compte envoie un nouveau lien pour choisir un mot de passe : voir [Utilisateurs](/aide/administration/utilisateurs).

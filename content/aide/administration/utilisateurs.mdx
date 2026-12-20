@@ -1,0 +1,56 @@
+---
+title: Gérer les utilisateurs
+description: Créer les comptes, leur donner un rôle, les suspendre ou les révoquer.
+roles: [Administrateur]
+---
+
+Les comptes se gèrent dans **Administration** › **Utilisateurs**.
+
+<Capture src="admin-utilisateurs.png" alt="Liste des utilisateurs" legende="1 : créer un compte · 2 : importer plusieurs comptes" />
+
+## Créer un compte
+
+<Steps>
+<Step>
+
+Cliquez sur **Nouvel utilisateur**.
+
+</Step>
+<Step>
+
+Saisissez le nom complet et l’adresse e-mail, puis cochez la direction et le rôle (membre ou manager). Une personne peut appartenir à plusieurs directions. Cochez **Administrateur** seulement pour qui gère la plateforme.
+
+</Step>
+<Step>
+
+Cliquez sur **Créer l’utilisateur**. Nimba envoie l’invitation par e-mail. Dans l’application Windows, cliquez sur **Copier le lien** dans le message qui s’affiche et transmettez le lien à la personne.
+
+</Step>
+</Steps>
+
+<Capture src="admin-nouvel-utilisateur.png" alt="Formulaire de création d’un compte" />
+
+## Importer plusieurs comptes
+
+**Importer en masse** accepte un fichier CSV avec les colonnes `fullName, email, department, role, admin`, une ligne par compte. Laissez la direction et le rôle vides pour un administrateur. Le bouton **Télécharger le modèle CSV** donne un exemple. Nimba affiche un aperçu, puis crée les comptes seulement si toutes les lignes sont valides.
+
+## Suspendre, réactiver, révoquer
+
+Le menu **Actions** au bout de chaque ligne propose :
+
+- **Modifier les rôles** : directions, rôles et accès administrateur ;
+- **Mot de passe oublié** : envoie un nouveau lien pour choisir un mot de passe ;
+- **Suspendre** : bloque le compte temporairement ; **Réactiver** le débloque ;
+- **Révoquer** : ferme le compte définitivement.
+
+<Capture src="admin-actions-utilisateur.png" alt="Menu des actions d’un compte" />
+
+Un administrateur ne peut pas suspendre ni révoquer son propre compte.
+
+<Callout title="Plafond de la licence">
+  La licence fixe un nombre maximum de comptes actifs, invitations en attente comprises. Au-delà, Nimba refuse de créer ou de réactiver un compte : suspendez ou révoquez d’abord un compte qui ne sert plus. Voir [Licence](/aide/administration/licence).
+</Callout>
+
+## Inviter un membre (managers)
+
+Un manager invite les membres de sa direction depuis l’entrée **Membres** du menu de son espace. Il peut aussi les suspendre ou les réactiver.
