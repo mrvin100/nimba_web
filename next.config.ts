@@ -15,6 +15,10 @@ const securityHeaders = [
 // it can read the env var fresh every time.
 
 const nextConfig: NextConfig = {
+  // The Windows desktop server bundles the web app as a self-contained Node
+  // server (.next/standalone); its build sets NEXT_OUTPUT=standalone. The
+  // container build keeps the default output.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

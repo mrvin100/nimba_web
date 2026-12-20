@@ -15,6 +15,8 @@ export interface AdminUser {
   admin: boolean;
   memberships: Membership[];
   createdAt: string;
+  /** Set-password link path, only right after an invitation or reset when e-mail is off. */
+  setPasswordPath?: string | null;
 }
 
 /** Backend pagination envelope for the admin user list. */

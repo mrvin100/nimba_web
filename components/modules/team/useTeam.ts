@@ -5,6 +5,7 @@ import { useApiMutation } from "@/lib/mutation";
 import { queryKeys } from "@/lib/query-keys";
 import { inviteMember, listMembers, setMemberStatus } from "./team.service";
 import type { MemberStatusAction } from "./schema";
+import { announceSetPasswordLink } from "@/lib/set-password-link";
 
 /** Query keys for the team domain. */
 export const teamKeys = queryKeys("team-members");
@@ -22,7 +23,7 @@ export function useInviteMember() {
   return useApiMutation({
     mutationFn: inviteMember,
     invalidate: [teamKeys.all],
-    successToast: (invited) => `Invitation envoyée à ${invited.email}`,
+    onSuccess: (invited) => announceSetPasswordLink(invited, `Invitation envoyée à ${invited.email}`),
   });
 }
 
