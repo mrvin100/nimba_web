@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { landingPath, useSession } from "@/components/modules/identity";
+import { isAdmin, landingPath, useSession } from "@/components/modules/identity";
+import { LicenceBanner } from "@/components/modules/licence";
 import { NotificationBell } from "@/components/modules/notification";
 import { AppSidebar } from "./app-sidebar";
 import { BreadcrumbRecordProvider, useBreadcrumbRecordValue } from "./breadcrumb-record";
@@ -80,6 +81,7 @@ export function WorkspaceShell({ children }: Readonly<{ children: React.ReactNod
               <NotificationBell workspaceBase={active.basePath} />
             </div>
           </header>
+          <LicenceBanner isAdmin={isAdmin(user)} />
           <div className="flex flex-1 flex-col">{children}</div>
         </SidebarInset>
       </SidebarProvider>

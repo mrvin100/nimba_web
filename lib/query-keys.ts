@@ -23,6 +23,7 @@ export const QUERY_SCOPES = {
   caution: "caution",
   cautionDossier: "caution-dossier",
   scoring: "drc-scoring",
+  licence: "licence",
 } as const;
 
 export type QueryScope = (typeof QUERY_SCOPES)[keyof typeof QUERY_SCOPES];
