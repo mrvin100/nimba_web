@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { ensureCaseAt } from "../support/api";
 import { PASSWORD, actor } from "../support/env";
+import { aide } from "../support/aide";
 import { shot } from "../support/shots";
 import { login, openCase } from "../support/ui";
 
@@ -22,6 +23,7 @@ test.describe("DRI · dossier complet", () => {
     const button = page.getByRole("link", { name: "Télécharger le dossier (.zip)" });
     await expect(button).toBeVisible();
     await shot(page, testInfo, "dri", "dossier-a-telecharger");
+    await aide(page, "dossier-zip", button);
 
     const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
     expect(download.suggestedFilename()).toMatch(/^dossier-.+\.zip$/);

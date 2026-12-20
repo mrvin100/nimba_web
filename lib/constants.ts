@@ -13,6 +13,7 @@ export const ROUTES = {
   ADMIN_ORGANIZATION: "/admin/organization",
   ADMIN_AUDIT: "/admin/audit",
   ADMIN_LICENCE: "/admin/licence",
+  AIDE: "/aide",
 } as const;
 
 /** The DRI dossier list lives at the DRI workspace root. */

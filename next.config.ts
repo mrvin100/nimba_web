@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { createMDX } from "fumadocs-mdx/next";
 
 // Baseline security headers applied to every response. A full CSP is tightened
 // during the pre-launch security review (NIMBA-30); these are the safe defaults.
@@ -24,4 +25,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Compiles the in-app help (content/aide) at build time.
+const withMDX = createMDX();
+
+export default withMDX(nextConfig);

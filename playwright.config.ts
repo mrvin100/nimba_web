@@ -24,8 +24,11 @@ export default defineConfig({
     locale: "fr-FR",
     timezoneId: "Africa/Conakry",
     viewport: { width: 1440, height: 900 },
-    // Date pickers follow the browser's language, not the page locale.
-    launchOptions: { args: ["--lang=fr-FR"] },
+    // Date fields follow the browser's own language, not the page locale. The
+    // headless shell ignores --lang, so the flows run the full Chromium in its
+    // new headless mode, started with a French language and environment.
+    channel: "chromium",
+    launchOptions: { args: ["--lang=fr-FR"], env: { ...process.env, LANG: "fr_FR.UTF-8", LANGUAGE: "fr" } },
     actionTimeout: 20_000,
     navigationTimeout: 30_000,
     screenshot: "only-on-failure",

@@ -299,7 +299,7 @@ export function WorkflowReviewPanel({ caseId }: Readonly<{ caseId: string }>) {
         ) : (
           !state.hint &&
           waitingDepartment && (
-            <p className="text-sm text-muted-foreground">En attente de la direction {DEPARTMENT_LABELS[waitingDepartment]}.</p>
+            <p className="text-sm text-muted-foreground">En attente : {DEPARTMENT_LABELS[waitingDepartment]}.</p>
           )
         )}
 

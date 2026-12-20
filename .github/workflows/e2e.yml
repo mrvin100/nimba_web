@@ -160,6 +160,8 @@ jobs:
           out=$(mktemp -d)
           mkdir -p "$out/screens" "$out/failures"
           cp e2e-screenshots/*.png "$out/screens/" 2>/dev/null || true
+          # The help pages' annotated captures (e2e/support/aide.ts).
+          [ -d e2e-screenshots/aide ] && cp -r e2e-screenshots/aide "$out/aide"
           for dir in test-results/*/; do
             name=$(basename "$dir")
             mkdir -p "$out/failures/$name"
