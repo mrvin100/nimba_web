@@ -11,10 +11,13 @@ import { ActorAvatar } from "@/components/shared/actor-avatar";
 // Direct file imports (not the review barrel) — review's components import this
 // module's barrel for FaSectionKey types; going through review/index.ts here
 // would close an import cycle between the two barrels.
-import { FaSectionComments } from "@/components/modules/review/fa-section-comments";
-import { ReviewSubmitBar } from "@/components/modules/review/review-submit-bar";
-import { useReviewOverview } from "@/components/modules/review/useReview";
-import { REVIEW_VERDICT_LABELS, type Review } from "@/components/modules/review/schema";
+import {
+  FaSectionComments,
+  REVIEW_VERDICT_LABELS,
+  ReviewSubmitBar,
+  useReviewOverview,
+  type Review,
+} from "@/components/modules/review";
 import { useWorkflowState } from "@/components/modules/workflow";
 import { useAnalysisSheet, useCreateAnalysisSheet, useFaSections, usePublishAnalysisSheet, useUnpublishAnalysisSheet } from "./useAnalysisSheet";
 import { analysisSheetDocxExportPath } from "./analysis-sheet.service";

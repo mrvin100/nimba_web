@@ -324,6 +324,7 @@ fn start_server<R: Runtime>(app: AppHandle<R>) {
                 .settings()
                 .ok_or("Les réglages du serveur sont introuvables.")?;
             let running = server::start(&programs, &data, &settings)?;
+            server::stay_awake();
 
             let identity = settings.identity.clone();
             let public = SocketAddr::from(([0, 0, 0, 0], server::GATEWAY_PORT));
