@@ -93,7 +93,19 @@ pub fn run() {
             // them unless a handler allows them; the dossier's generated
             // documents (TA, traités, le zip complet) are plain <a download>
             // links, so every download from our own pages is legitimate.
-            .on_download(|_webview, _event| true)
+            // WebView2's own default destination sits inside this app's
+            // isolated profile folder, not the user's visible Downloads
+            // folder, so the file would "download" with no sign of it
+            // anywhere the person would think to look. Redirect it there,
+            // keeping the filename the backend suggested.
+            .on_download(|webview, event| {
+                if let tauri::webview::DownloadEvent::Requested { destination, .. } = event {
+                    if let (Ok(downloads), Some(name)) = (webview.path().download_dir(), destination.file_name()) {
+                        *destination = downloads.join(name);
+                    }
+                }
+                true
+            })
             // Tauri also replaces WebView2's native drag-drop handler with its
             // own on Windows, which stops the web app's HTML5 drag-and-drop
             // (the TA upload dropzone) from ever receiving a drop event.
