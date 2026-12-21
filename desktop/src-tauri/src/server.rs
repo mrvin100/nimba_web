@@ -23,6 +23,14 @@ pub const API_PORT: u16 = 18080;
 pub const WEB_PORT: u16 = 13000;
 pub const GATEWAY_PORT: u16 = 8443;
 
+/// The vendor's licence public key, built into a release from the
+/// NIMBA_LICENCE_PUBLIC_KEY variable. Blank in a test build: the API then
+/// checks no licence.
+const LICENCE_PUBLIC_KEY: &str = match option_env!("NIMBA_LICENCE_PUBLIC_KEY") {
+    Some(key) => key,
+    None => "",
+};
+
 /// The server's own settings, kept beside its data (and inside its backups).
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -340,6 +348,7 @@ pub fn start(
         .env("AMORTIZATION_SCHEDULE_STORAGE_DIR", data.schedules())
         .env("MAIL_ENABLED", "false")
         .env("SESSION_COOKIE_SECURE", "false")
+        .env("NIMBA_LICENCE_PUBLIC_KEY", LICENCE_PUBLIC_KEY)
         .env(
             "APP_FRONTEND_BASE_URL",
             format!("http://127.0.0.1:{WEB_PORT}"),
