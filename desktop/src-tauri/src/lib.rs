@@ -89,6 +89,15 @@ pub fn run() {
             .maximized(true)
             .visible(!std::env::args().any(|arg| arg == "--background"))
             .on_navigation(move |url| keep_inside(&handle, url))
+            // Tauri captures WebView2's download events by default and drops
+            // them unless a handler allows them; the dossier's generated
+            // documents (TA, traités, le zip complet) are plain <a download>
+            // links, so every download from our own pages is legitimate.
+            .on_download(|_webview, _event| true)
+            // Tauri also replaces WebView2's native drag-drop handler with its
+            // own on Windows, which stops the web app's HTML5 drag-and-drop
+            // (the TA upload dropzone) from ever receiving a drop event.
+            .disable_drag_drop_handler()
             .build()?;
             build_tray(app.handle())?;
             start_role(app.handle().clone());
