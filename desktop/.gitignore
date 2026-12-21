@@ -3,3 +3,5 @@ src-tauri/target/
 src-tauri/gen/
 src-tauri/tauri.release.conf.json
 server/
+nimba-desktop.key
+nimba-desktop.key.pub
