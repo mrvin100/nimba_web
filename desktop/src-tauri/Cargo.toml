@@ -38,6 +38,7 @@ rand = "0.8"
 log = "0.4"
 keyring = { version = "3", features = ["windows-native", "linux-native", "apple-native"] }
 time = { version = "0.3", features = ["local-offset", "formatting", "macros"] }
+dunce = "1"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem", "Win32_Foundation", "Win32_System_Power"] }

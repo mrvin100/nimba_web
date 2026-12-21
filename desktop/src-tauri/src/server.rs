@@ -51,11 +51,16 @@ impl Programs {
         // NIMBA_SERVER_BUNDLE points at a local bundle when developing.
         let root = match std::env::var_os("NIMBA_SERVER_BUNDLE") {
             Some(path) => PathBuf::from(path),
-            None => app
-                .path()
-                .resource_dir()
-                .map_err(|error| error.to_string())?
-                .join("server"),
+            None => {
+                // resource_dir() returns a Windows verbatim path (`\\?\...`).
+                // PostgreSQL rewrites backslashes to slashes when it locates
+                // postgres next to initdb, and the combination is a path
+                // Windows can no longer resolve, so initdb fails even though
+                // the file is right there. dunce strips that prefix when it
+                // is safe to (the path is well within MAX_PATH here).
+                let resource_dir = app.path().resource_dir().map_err(|error| error.to_string())?;
+                dunce::simplified(&resource_dir).join("server")
+            }
         };
         if !root.join("api").join("nimba-app.jar").is_file() {
             return Err("Les composants du serveur sont absents de cette installation.".into());
