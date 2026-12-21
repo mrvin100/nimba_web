@@ -100,7 +100,9 @@ pub fn run() {
             // keeping the filename the backend suggested.
             .on_download(|webview, event| {
                 if let tauri::webview::DownloadEvent::Requested { destination, .. } = event {
-                    if let (Ok(downloads), Some(name)) = (webview.path().download_dir(), destination.file_name()) {
+                    if let (Ok(downloads), Some(name)) =
+                        (webview.path().download_dir(), destination.file_name())
+                    {
                         *destination = downloads.join(name);
                     }
                 }
