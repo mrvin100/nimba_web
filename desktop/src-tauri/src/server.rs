@@ -58,7 +58,10 @@ impl Programs {
                 // Windows can no longer resolve, so initdb fails even though
                 // the file is right there. dunce strips that prefix when it
                 // is safe to (the path is well within MAX_PATH here).
-                let resource_dir = app.path().resource_dir().map_err(|error| error.to_string())?;
+                let resource_dir = app
+                    .path()
+                    .resource_dir()
+                    .map_err(|error| error.to_string())?;
                 dunce::simplified(&resource_dir).join("server")
             }
         };
