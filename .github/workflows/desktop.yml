@@ -97,9 +97,15 @@ jobs:
         env:
           PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+          LICENCE_KEY: ${{ vars.NIMBA_LICENCE_PUBLIC_KEY }}
         run: |
           if [ -z "$PRIVATE_KEY" ] || [ -z "$PUBLIC_KEY" ]; then
             echo "::error::Add the TAURI_SIGNING_PRIVATE_KEY secret and the TAURI_UPDATER_PUBKEY variable first (see desktop/README.md)."
+            exit 1
+          fi
+          # A release without the vendor key would not check licences at all.
+          if [ -z "$LICENCE_KEY" ]; then
+            echo "::error::Add the NIMBA_LICENCE_PUBLIC_KEY variable first (see desktop/README.md)."
             exit 1
           fi
 
@@ -254,6 +260,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           # A fixed Nimba address (a bank server, later), built in when set.
           NIMBA_SERVER_URL: ${{ vars.NIMBA_SERVER_URL }}
+          # The vendor's licence key, built in and handed to the bundled API.
+          NIMBA_LICENCE_PUBLIC_KEY: ${{ vars.NIMBA_LICENCE_PUBLIC_KEY }}
         with:
           projectPath: desktop
           tauriScript: npm run tauri

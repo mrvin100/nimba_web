@@ -75,6 +75,9 @@ certificate, so the Postes find it again without a new pairing.
    - secret `TAURI_SIGNING_PRIVATE_KEY`: the content of `nimba-desktop.key`;
    - secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: its password (if any);
    - variable `TAURI_UPDATER_PUBKEY`: the content of `nimba-desktop.key.pub`;
+   - variable `NIMBA_LICENCE_PUBLIC_KEY`: the content of
+     `nimba-licence-public.key` (see `docs/licence.md` in nimba_app). A release
+     refuses to build without it, since the server would then check no licence;
    - variable `NIMBA_UPDATE_URL` (optional): where installed apps look for
      updates, see below;
    - variables `PG_WINDOWS_ZIP_URL` and `PG_WINDOWS_SHA256` (optional): the
