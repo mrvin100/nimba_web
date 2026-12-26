@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { creditCaseKeys } from "@/components/modules/credit-case";
 import { useApiMutation } from "@/lib/mutation";
 import { QUERY_SCOPES } from "@/lib/query-keys";
 import { createFmp, getFmp } from "./fmp.service";
@@ -25,6 +26,7 @@ export function useCreateFmp(caseId: string) {
   return useApiMutation({
     mutationFn: (input: CreateFmpInput) => createFmp(caseId, input),
     errorToast: true,
+    invalidate: [creditCaseKeys.detail(caseId)],
     onSuccess: (data) => queryClient.setQueryData(fmpKeys.detail(caseId), data),
   });
 }

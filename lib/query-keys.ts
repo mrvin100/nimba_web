@@ -18,6 +18,7 @@ export const QUERY_SCOPES = {
   guarantee: "guarantee",
   pv: "pv",
   fmp: "fmp",
+  financingNotice: "financing-notice",
   review: "review",
   client: "client",
   caution: "caution",

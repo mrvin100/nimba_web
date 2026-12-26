@@ -1,5 +1,6 @@
 "use client";
 
+import { FinancingDetailsCard } from "@/components/modules/credit-case";
 import { FaObservationsSection } from "./fa-observations-section";
 import { FaRatiosSection } from "./fa-ratios-section";
 import { FaBoundSection } from "./fa-bound-section";
@@ -25,7 +26,16 @@ export function FaSectionBody({
     case "TABLE":
       return <FaTableSection caseId={caseId} section={section} locked={locked} />;
     case "KEY_VALUE":
-      return <FaKeyValueSection caseId={caseId} section={section} locked={locked} />;
+      // The cover's « Équipement » is the dossier's objet du financement: one entry,
+      // shown here next to the request's other fields rather than retyped.
+      return section.key === "COVER_INFOS_DEMANDE" ? (
+        <div className="space-y-4">
+          <FaKeyValueSection caseId={caseId} section={section} locked={locked} />
+          <FinancingDetailsCard caseId={caseId} />
+        </div>
+      ) : (
+        <FaKeyValueSection caseId={caseId} section={section} locked={locked} />
+      );
     case "FLEX_TABLE":
       return <FaFlexTableSection caseId={caseId} section={section} locked={locked} />;
     case "FINANCIAL":

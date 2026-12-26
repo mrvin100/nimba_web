@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText } from "lucide-react";
+import { useCreditCase } from "@/components/modules/credit-case";
 import { getErrorMessage } from "@/lib/api-error";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useCreateFmp } from "./useFmp";
@@ -13,10 +15,17 @@ import { Input } from "@/components/ui/input";
 /** The DCM's one-step FMP generation form — a pure extract, so there is nothing to draft or edit afterward. */
 export function FmpGenerateForm({ caseId }: Readonly<{ caseId: string }>) {
   const create = useCreateFmp(caseId);
+  const { data: creditCase } = useCreditCase(caseId);
   const form = useForm<CreateFmpInput>({
     resolver: zodResolver(createFmpSchema),
-    defaultValues: { numeroPret: "", garantieRef: "", objetFinancement: "" },
+    defaultValues: { numeroPret: "", garantieRef: "", objetFinancement: creditCase?.objetFinancement ?? "" },
   });
+
+  // The objet is the dossier's own entry: prefilled once the dossier is loaded, unless already typed here.
+  const dossierObjet = creditCase?.objetFinancement;
+  useEffect(() => {
+    if (dossierObjet && !form.getFieldState("objetFinancement").isDirty) form.setValue("objetFinancement", dossierObjet);
+  }, [dossierObjet, form]);
 
   function onSubmit(values: CreateFmpInput) {
     create.mutate(values, { onError: (error) => form.setError("root", { message: getErrorMessage(error) }) });
@@ -53,7 +62,7 @@ export function FmpGenerateForm({ caseId }: Readonly<{ caseId: string }>) {
         name="objetFinancement"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Objet du financement (optionnel)</FieldLabel>
+            <FieldLabel htmlFor={field.name}>Objet du financement</FieldLabel>
             <Input
               {...field}
               value={field.value ?? ""}
@@ -62,7 +71,7 @@ export function FmpGenerateForm({ caseId }: Readonly<{ caseId: string }>) {
               aria-invalid={fieldState.invalid}
             />
             <FieldDescription>
-              Imprimé à la fin de la décision du comité : « … sur une durée de 24 mois pour l’acquisition de … ».
+              Repris du dossier ; une modification ici met aussi à jour le dossier (fiche d&apos;analyse, notification).
             </FieldDescription>
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>

@@ -5,7 +5,7 @@ import { aide } from "../support/aide";
 import { shot } from "../support/shots";
 import { appears, login, openCase } from "../support/ui";
 
-/** DCM : après l'approbation du comité, génère et finalise le PV, puis génère la fiche de mise en place. */
+/** DCM : après l'approbation du comité, génère et finalise le PV, la notification de financement, puis la fiche de mise en place. */
 test.describe("DCM · PV et mise en place", () => {
   let caseId: string;
 
@@ -52,6 +52,24 @@ test.describe("DCM · PV et mise en place", () => {
     await expect(page.getByText(/Finalisé/).first()).toBeVisible();
     await shot(page, testInfo, "dcm", "pv-finalise");
     await aide(page, "pv-finalise");
+  });
+
+  test("génère la notification de financement", async ({ page }, testInfo) => {
+    await openCase(page, "dcm", caseId, "notification");
+    const generate = page.getByRole("button", { name: "Générer la notification" });
+    if (await appears(generate)) {
+      await page.getByLabel("Référence").fill("N°/0001/AFBG/EXCO/DRI/26");
+      await page.getByLabel(/Objet du financement/).fill("l’acquisition de deux véhicules utilitaires");
+      await page.getByLabel("Nom complet").nth(0).fill("Signataire Recherche");
+      await page.getByLabel("Titre").nth(0).fill("Directeur de la Recherche et des Investissements");
+      await page.getByLabel("Nom complet").nth(1).fill("Signataire Direction");
+      await page.getByLabel("Titre").nth(1).fill("Directeur Général Adjoint");
+      await shot(page, testInfo, "dcm", "notification-a-generer");
+      await generate.click();
+    }
+    await expect(page.getByText("Décision reprise du PV finalisé.")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Exporter/ })).toBeVisible();
+    await shot(page, testInfo, "dcm", "notification-generee");
   });
 
   test("génère la fiche de mise en place", async ({ page }, testInfo) => {
