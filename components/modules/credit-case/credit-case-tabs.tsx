@@ -8,6 +8,7 @@ import {
   useAmortizationOverview,
 } from "@/components/modules/amortization-schedule";
 import { AnalysisSheetPanel } from "@/components/modules/analysis-sheet";
+import { FinancingNoticePanel } from "@/components/modules/financing-notice";
 import { FmpPanel } from "@/components/modules/fmp";
 import { GuaranteePanel } from "@/components/modules/guarantee";
 import { PvPanel } from "@/components/modules/pv";
@@ -15,6 +16,7 @@ import { DrcScoringCard } from "@/components/modules/scoring";
 import { WorkflowReviewPanel } from "@/components/modules/workflow";
 import { ClientIdentityCard } from "./client-identity-card";
 import { ConditionsDeBanqueCard } from "./conditions-de-banque-card";
+import { FinancingDetailsCard } from "./financing-details-card";
 import { CreditCaseDetail } from "./credit-case-detail";
 import { CreditCaseSettings } from "./credit-case-settings";
 import { useCaseTypes, useCreditCase } from "./useCreditCase";
@@ -59,6 +61,10 @@ export function CreditCaseTabs({ caseId, backHref }: Readonly<{ caseId: string; 
     return <PvPanel caseId={caseId} />;
   }
 
+  if (tab === "notification") {
+    return <FinancingNoticePanel caseId={caseId} />;
+  }
+
   if (tab === "fmp") {
     return <FmpPanel caseId={caseId} />;
   }
@@ -73,6 +79,7 @@ export function CreditCaseTabs({ caseId, backHref }: Readonly<{ caseId: string; 
         <CreditCaseDetail caseId={caseId} backHref={backHref} />
         <ClientIdentityCard caseId={caseId} />
         <ConditionsDeBanqueCard caseId={caseId} />
+        <FinancingDetailsCard caseId={caseId} />
         <WorkflowReviewPanel caseId={caseId} />
         <DrcScoringCard caseId={caseId} />
         <GuaranteePanel caseId={caseId} />

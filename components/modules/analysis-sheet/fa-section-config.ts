@@ -253,7 +253,6 @@ export interface KeyValueField {
 export const KEY_VALUE_CONFIGS: Partial<Record<FaSectionKey, KeyValueField[]>> = {
   COVER_INFOS_DEMANDE: [
     { field: "reference", label: "Date et référence de la demande" },
-    { field: "equipement", label: "Équipement" },
     { field: "montant", label: "Montant (vide : montant de l'échéancier)" },
     { field: "concessionnaire", label: "Concessionnaire" },
     { field: "premierLoyerTtc", label: "1er loyer TTC (vide : celui de l'échéancier)" },
