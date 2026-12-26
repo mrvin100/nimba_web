@@ -1,5 +1,7 @@
 "use client";
 
+import { FaObservationsSection } from "./fa-observations-section";
+import { FaRatiosSection } from "./fa-ratios-section";
 import { FaBoundSection } from "./fa-bound-section";
 import { FaComputedSection } from "./fa-computed-section";
 import { FaFinancialSection } from "./fa-financial-section";
@@ -34,5 +36,9 @@ export function FaSectionBody({
       return <FaComputedSection caseId={caseId} sectionKey={section.key} taSummary={taSummary} />;
     case "BOUND":
       return <FaBoundSection caseId={caseId} sectionKey={section.key} taSummary={taSummary} />;
+    case "RATIOS":
+      return <FaRatiosSection caseId={caseId} section={section} locked={locked} />;
+    case "OBSERVATIONS":
+      return <FaObservationsSection caseId={caseId} section={section} locked={locked} />;
   }
 }

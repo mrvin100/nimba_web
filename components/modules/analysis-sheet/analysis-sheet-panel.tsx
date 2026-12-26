@@ -36,10 +36,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 const PILIER_LABELS: Record<FaPilier, string> = {
   COVER: "Couverture",
   PILIER_1: "Pilier 1 ~ Entreprise",
-  PILIER_2: "Pilier 2 ~ Marché / contrat",
-  PILIER_3: "Pilier 3 ~ Analyse financière",
-  PILIER_4: "Pilier 4 ~ Risques & sûretés",
+  PILIER_2: "Pilier 2 ~ Projet, contrat ou marché",
+  PILIER_3: "Pilier 3 ~ Risques",
   CONCLUSION: "Conclusion",
+  OBSERVATIONS: "Observations",
   ANNEXES: "Annexes",
 };
 
@@ -233,6 +233,11 @@ export function AnalysisSheetPanel({ caseId }: Readonly<{ caseId: string }>) {
                             <AccordionTrigger>
                               <span className="flex items-center gap-2">
                                 {section.label}
+                                {section.optional && (
+                                  <Badge variant="outline" className="font-normal">
+                                    Facultatif
+                                  </Badge>
+                                )}
                                 {sectionThreads.length > 0 && (
                                   <Badge variant={openThreads > 0 ? "default" : "secondary"} className="gap-1">
                                     <MessageSquare className="size-3" />

@@ -8,6 +8,7 @@ import { KEY_VALUE_CONFIGS } from "./fa-section-config";
 import type { FaSection } from "./schema";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 function parseValues(json: string | null): Record<string, string> {
   if (!json) return {};
@@ -45,7 +46,7 @@ export function FaKeyValueSection({
         {fields.map(({ field, label }) => (
           <div key={field}>
             <dt className="text-muted-foreground">{label}</dt>
-            <dd>{values[field] || "—"}</dd>
+            <dd className="whitespace-pre-wrap">{values[field] || "—"}</dd>
           </div>
         ))}
       </dl>
@@ -62,10 +63,14 @@ export function FaKeyValueSection({
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        {fields.map(({ field, label }) => (
-          <Field key={field}>
+        {fields.map(({ field, label, multiline }) => (
+          <Field key={field} className={multiline ? "sm:col-span-2" : undefined}>
             <FieldLabel htmlFor={`${section.key}-${field}`}>{label}</FieldLabel>
-            <Input id={`${section.key}-${field}`} {...form.register(field)} />
+            {multiline ? (
+              <Textarea id={`${section.key}-${field}`} rows={4} {...form.register(field)} />
+            ) : (
+              <Input id={`${section.key}-${field}`} {...form.register(field)} />
+            )}
           </Field>
         ))}
       </div>
