@@ -5,6 +5,7 @@ import type {
   CaseListFilter,
   CaseType,
   ConditionsDeBanqueInput,
+  FinancingDetailsInput,
   CreditCase,
   CreditCaseSummary,
   FraisDivers,
@@ -84,6 +85,15 @@ export function updateConditionsDeBanque(id: string, input: ConditionsDeBanqueIn
   const body = { ...input, fraisDivers: JSON.stringify(input.fraisDivers) };
   return api
     .put(`credit-cases/${id}/conditions-banque`, { json: body })
+    .json<CreditCaseWire>()
+    .then(toCreditCase);
+}
+
+/** Replaces a case's financing details (objet, convention des garanties) and returns the case. */
+export function updateFinancingDetails(id: string, input: FinancingDetailsInput): Promise<CreditCase> {
+  const body = { objetFinancement: input.objetFinancement?.trim() || null, conventionGaranties: input.conventionGaranties ?? null };
+  return api
+    .put(`credit-cases/${id}/details-financement`, { json: body })
     .json<CreditCaseWire>()
     .then(toCreditCase);
 }

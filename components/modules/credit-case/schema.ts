@@ -146,7 +146,26 @@ export interface CreditCase extends CreditCaseSummary {
   accountNumber: string | null;
   clientIdentity: ClientIdentity;
   conditionsDeBanque: ConditionsDeBanque;
+  /** What the financing is for, entered once and printed by the FA, the notification and the FMP. */
+  objetFinancement: string | null;
+  /** How the guarantees still to be collected are formalized. */
+  conventionGaranties: GuaranteeConvention | null;
 }
+
+export type GuaranteeConvention = "SOUS_SEING_PRIVE" | "NOTARIEE";
+
+export const GUARANTEE_CONVENTION_LABELS: Record<GuaranteeConvention, string> = {
+  SOUS_SEING_PRIVE: "Convention sous seing privé",
+  NOTARIEE: "Convention notariée",
+};
+
+/** Edit-form schema for the financing details: both optional, a blank keeps nothing. */
+export const financingDetailsSchema = z.object({
+  objetFinancement: z.string().max(500, "500 caractères maximum").optional(),
+  conventionGaranties: z.enum(["SOUS_SEING_PRIVE", "NOTARIEE"]).nullable().optional(),
+});
+
+export type FinancingDetailsInput = z.infer<typeof financingDetailsSchema>;
 
 // A native <input type="date"> can hand back a malformed value (e.g. an
 // over-typed year like "42026-02-01") that the backend's LocalDate parser

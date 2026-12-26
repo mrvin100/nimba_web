@@ -8,6 +8,7 @@ export { RegistreView } from "./registre-view";
 export { EditCaseDialog } from "./edit-case-dialog";
 export { ClientIdentityCard } from "./client-identity-card";
 export { ConditionsDeBanqueCard } from "./conditions-de-banque-card";
+export { FinancingDetailsCard } from "./financing-details-card";
 export { CreditCaseList } from "./credit-case-list";
 export {
   useCreditCases,
@@ -18,10 +19,17 @@ export {
   useCreateCreditCase,
   useUpdateCreditCase,
   useUpdateConditionsDeBanque,
+  useUpdateFinancingDetails,
   useCaseTypes,
   creditCaseKeys,
 } from "./useCreditCase";
-export { PRODUCT_TYPE_LABELS, CONTRACT_TYPE_LABELS, CREDIT_CASE_STATUS_LABELS, caseTypeLabel } from "./schema";
+export {
+  PRODUCT_TYPE_LABELS,
+  CONTRACT_TYPE_LABELS,
+  CREDIT_CASE_STATUS_LABELS,
+  GUARANTEE_CONVENTION_LABELS,
+  caseTypeLabel,
+} from "./schema";
 export type {
   CreditCase,
   CreditCaseSummary,
@@ -35,4 +43,5 @@ export type {
   ConditionsDeBanque,
   ConditionsDeBanqueInput,
   FraisDivers,
+  GuaranteeConvention,
 } from "./schema";

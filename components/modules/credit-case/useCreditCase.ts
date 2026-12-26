@@ -14,10 +14,11 @@ import {
   resetCaseDocument,
   unarchiveCreditCase,
   updateConditionsDeBanque,
+  updateFinancingDetails,
   updateCreditCase,
   type ResettableDocument,
 } from "./credit-case.service";
-import type { CaseFormInput, CaseListFilter, ConditionsDeBanqueInput, ProductType } from "./schema";
+import type { CaseFormInput, CaseListFilter, ConditionsDeBanqueInput, FinancingDetailsInput, ProductType } from "./schema";
 
 /** Query keys for the credit-case domain (single source for cache invalidation). */
 export const creditCaseKeys = queryKeys<CaseListFilter>("credit-cases");
@@ -105,6 +106,18 @@ export function useUpdateConditionsDeBanque(id: string) {
   return useApiMutation({
     mutationFn: (input: ConditionsDeBanqueInput) => updateConditionsDeBanque(id, input),
     successToast: "Conditions de banque enregistrées",
+    onSuccess: (data) => {
+      queryClient.setQueryData(creditCaseKeys.detail(id), data);
+    },
+  });
+}
+
+/** Replaces a case's financing details (objet, convention des garanties); refreshes its detail. */
+export function useUpdateFinancingDetails(id: string) {
+  const queryClient = useQueryClient();
+  return useApiMutation({
+    mutationFn: (input: FinancingDetailsInput) => updateFinancingDetails(id, input),
+    successToast: "Détails du financement enregistrés",
     onSuccess: (data) => {
       queryClient.setQueryData(creditCaseKeys.detail(id), data);
     },
