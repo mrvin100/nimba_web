@@ -91,7 +91,12 @@ export function updateConditionsDeBanque(id: string, input: ConditionsDeBanqueIn
 
 /** Replaces a case's financing details (objet, convention des garanties) and returns the case. */
 export function updateFinancingDetails(id: string, input: FinancingDetailsInput): Promise<CreditCase> {
-  const body = { objetFinancement: input.objetFinancement?.trim() || null, conventionGaranties: input.conventionGaranties ?? null };
+  const body = {
+    objetFinancement: input.objetFinancement?.trim() || null,
+    conventionGaranties: input.conventionGaranties ?? null,
+    supplierId: input.supplierId ?? null,
+    numeroContratLeasing: input.numeroContratLeasing?.trim() || null,
+  };
   return api
     .put(`credit-cases/${id}/details-financement`, { json: body })
     .json<CreditCaseWire>()

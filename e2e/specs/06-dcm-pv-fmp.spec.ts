@@ -5,7 +5,7 @@ import { aide } from "../support/aide";
 import { shot } from "../support/shots";
 import { appears, login, openCase } from "../support/ui";
 
-/** DCM : après l'approbation du comité, génère et finalise le PV, la notification de financement, puis la fiche de mise en place. */
+/** DCM : après l'approbation du comité, génère et finalise le PV, la notification de financement, le bon de commande, puis la fiche de mise en place. */
 test.describe("DCM · PV et mise en place", () => {
   let caseId: string;
 
@@ -70,6 +70,25 @@ test.describe("DCM · PV et mise en place", () => {
     await expect(page.getByText("Décision reprise du PV finalisé.")).toBeVisible();
     await expect(page.getByRole("link", { name: /Exporter/ })).toBeVisible();
     await shot(page, testInfo, "dcm", "notification-generee");
+  });
+
+  test("génère le bon de commande", async ({ page }, testInfo) => {
+    await openCase(page, "dcm", caseId, "bons");
+    const generate = page.getByRole("button", { name: "Générer le bon de commande" });
+    if (await appears(generate)) {
+      await page.getByLabel("N° du contrat de leasing").first().fill("0000001");
+      await page.getByLabel("Matériel").first().fill("02 véhicules utilitaires");
+      await page.getByLabel("Prix TTC").first().fill("1500000");
+      await page.getByLabel("Nom complet").nth(0).fill("Signataire Leasing");
+      await page.getByLabel("Titre").nth(0).fill("Responsable Leasing");
+      await page.getByLabel("Nom complet").nth(1).fill("Signataire Direction");
+      await page.getByLabel("Titre").nth(1).fill("Directeur Général Adjoint");
+      await shot(page, testInfo, "dcm", "bon-commande-a-generer");
+      await generate.click();
+    }
+    await expect(page.getByRole("button", { name: "Générer le bon à livrer" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Exporter/ }).first()).toBeVisible();
+    await shot(page, testInfo, "dcm", "bon-commande-genere");
   });
 
   test("génère la fiche de mise en place", async ({ page }, testInfo) => {

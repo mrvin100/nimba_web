@@ -254,7 +254,6 @@ export const KEY_VALUE_CONFIGS: Partial<Record<FaSectionKey, KeyValueField[]>> =
   COVER_INFOS_DEMANDE: [
     { field: "reference", label: "Date et référence de la demande" },
     { field: "montant", label: "Montant (vide : montant de l'échéancier)" },
-    { field: "concessionnaire", label: "Concessionnaire" },
     { field: "premierLoyerTtc", label: "1er loyer TTC (vide : celui de l'échéancier)" },
     { field: "risqueGlobal", label: "Risque global" },
     { field: "comiteCompetent", label: "Comité de crédit compétent" },

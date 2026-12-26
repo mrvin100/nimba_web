@@ -19,6 +19,8 @@ export const QUERY_SCOPES = {
   pv: "pv",
   fmp: "fmp",
   financingNotice: "financing-notice",
+  suppliers: "suppliers",
+  leasingOrders: "leasing-orders",
   review: "review",
   client: "client",
   caution: "caution",

@@ -131,6 +131,8 @@ export function ClientFileView({ clientId, workspaceBase }: Readonly<{ clientId:
           <Row label="Sigle">{client.sigle ?? "—"}</Row>
           <Row label="Code NIF">{client.codeNif ?? "—"}</Row>
           <Row label="RCCM">{client.rccm ?? "—"}</Row>
+          <Row label="Capital social">{client.capitalSocial ?? "—"}</Row>
+          <Row label="Fonction du dirigeant">{client.fonctionDirigeant ?? "—"}</Row>
           <Row label="Principal dirigeant">{client.principalDirigeant ?? "—"}</Row>
           <Row label="Adresse physique">{client.adressePhysique ?? "—"}</Row>
           <Row label="Agence">{client.agence ?? "—"}</Row>
