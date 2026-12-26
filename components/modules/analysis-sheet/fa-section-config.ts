@@ -45,8 +45,7 @@ export const TABLE_CONFIGS: Partial<Record<FaSectionKey, TableConfig>> = {
     columns: [
       { field: "nom", header: "Nom ou raison sociale" },
       { field: "capital", header: "Capital détenu" },
-      { field: "actions", header: "Nombre d'actions" },
-      { field: "pourcentage", header: "Pourcentage" },
+      { field: "pourcentage", header: "%" },
       { field: "nationalite", header: "Nationalité" },
       { field: "observations", header: "Observations" },
     ],
@@ -66,26 +65,19 @@ export const TABLE_CONFIGS: Partial<Record<FaSectionKey, TableConfig>> = {
       { field: "nom", header: "Noms et prénoms" },
       { field: "fonction", header: "Fonctions occupées" },
       { field: "experience", header: "Expérience" },
-      { field: "categorie", header: "Catégorie" },
     ],
   },
   PILIER1_RELATIONS_BANCAIRES: {
     columns: [
       { field: "banque", header: "Banque" },
       { field: "mouvementExercice", header: "Mouvement exercice N-1" },
-      { field: "mouvementsEnCours", header: "Mouvements en cours" },
-    ],
-  },
-  PILIER1_LOGISTIQUE: {
-    columns: [
-      { field: "designation", header: "Désignation" },
-      { field: "quantite", header: "Quantité" },
-      { field: "observation", header: "Observation" },
+      { field: "mouvementsEnCours", header: "Mouvements exercice en cours" },
     ],
   },
   PILIER1_CLIENTS: {
     columns: [
       { field: "designation", header: "Désignation" },
+      { field: "objet", header: "Objet" },
       { field: "localisation", header: "Localisation" },
       { field: "chiffreAffaires", header: "CA sur exos N-1" },
     ],
@@ -115,6 +107,14 @@ export const TABLE_CONFIGS: Partial<Record<FaSectionKey, TableConfig>> = {
     ],
     seedRows: ["TOTAL TRESO", "TOTAL SIGN", "Total GENERAL"],
   },
+  PILIER1_ENGAGEMENTS_EXTRA_BANCAIRES: {
+    columns: [
+      { field: "date", header: "Date" },
+      { field: "objet", header: "Objet" },
+      { field: "montant", header: "Montant" },
+      { field: "encours", header: "Encours" },
+    ],
+  },
   PILIER1_SYNTHESE_PAYEUR: {
     columns: [
       { field: "indicateur", header: "Indicateur" },
@@ -133,70 +133,131 @@ export const TABLE_CONFIGS: Partial<Record<FaSectionKey, TableConfig>> = {
       "ETATS FINANCIERS",
     ],
   },
-  PILIER2_ENCAISSEMENTS: {
+  PILIER2_EQUIPEMENT: {
     columns: [
-      { field: "periode", header: "Période" },
-      { field: "numeroCheque", header: "N° chèque" },
-      { field: "banque", header: "Banque" },
-      { field: "montant", header: "Montant" },
-      { field: "observation", header: "Observation" },
+      { field: "designation", header: "Désignation" },
+      { field: "quantite", header: "Qté" },
+      { field: "prixUnitaire", header: "Prix unitaire" },
+      { field: "prixTotal", header: "Prix total" },
+      { field: "fournisseur", header: "Fournisseur" },
     ],
   },
-  PILIER3_CEP: {
-    hasNarrative: true,
+  PILIER2_H1_CEP: CEP_TABLE(),
+  PILIER2_H2_CEP: CEP_TABLE(),
+  PILIER3_RISQUES: {
     columns: [
-      { field: "element", header: "Éléments" },
-      { field: "unMois", header: "1 mois" },
-      { field: "douzeMois", header: "12 mois" },
+      { field: "zone", header: "Zone de risque" },
+      { field: "identification", header: "Identification" },
+      { field: "mitigation", header: "Moyen de mitigation apporté" },
+    ],
+  },
+};
+
+/** The compte d'exploitation prévisionnel of one hypothesis, seeded with the models' rubriques. */
+function CEP_TABLE(): TableConfig {
+  return {
+    columns: [
+      { field: "rubrique", header: "Rubrique" },
+      { field: "mensuel", header: "Mensuel" },
+      { field: "annuel", header: "Annuel" },
     ],
     seedRows: [
       "Chiffre d'affaires",
-      "Frais de carburant",
-      "Loyer",
-      "Entretiens et réparation",
-      "Autres frais",
+      "Carburant",
+      "MARGE BRUTE",
+      "Transport",
+      "Entretien",
+      "Autres charges",
+      "Impôts et taxes",
+      "Services extérieurs",
       "VALEUR AJOUTEE",
-      "Charge du personnel",
-      "EBE",
-      "Dotation aux amortissements et aux provisions",
+      "Salaire",
+      "EBE / EBITDA",
+      "Amortissements",
       "RESULTAT D'EXPLOITATION",
       "Frais financiers",
-      "RESULTAT FINANCIER",
-      "RAO",
-      "Impôt sur le résultat",
+      "RESULTAT AVANT IMPOTS",
+      "Impôt",
       "RESULTAT NET",
       "CAF",
     ],
+  };
+}
+
+/**
+ * Starting columns and rows of the free-column tables whose shape the models
+ * repeat from one dossier to the next — the analyst can still rename, add or
+ * remove any of them.
+ */
+export interface FlexSeed {
+  columns: string[];
+  rows?: string[];
+}
+
+const PRODUCTION_SEED: FlexSeed = {
+  columns: ["HYPOTHESE / CALCUL", "VALEUR"],
+  rows: [
+    "Nombre de camions existants",
+    "Nombre de camions à financer",
+    "Nombre total de camions",
+    "Capacité des camions",
+    "Nombre de voyages par jour",
+    "Nombre de jours de voyage par mois",
+    "Nombre de voyages par mois pour 1 camion",
+    "Nombre total de voyages par mois",
+    "Prix transport",
+    "CA mensuel par camion",
+    "CA mensuel flotte",
+    "Nombre de mois de transport par an",
+    "CA annuel flotte",
+  ],
+};
+
+const CHARGES_SEED: FlexSeed = {
+  columns: ["HYPOTHESE / CALCUL", "VALEUR"],
+  rows: [
+    "Nombre de camions",
+    "Consommation de carburant",
+    "Prix du carburant",
+    "Carburant mensuel flotte",
+    "Carburant annuel flotte",
+    "Entretien par camion et par mois",
+    "Entretien annuel flotte",
+    "Assurance annuelle flotte",
+    "Salaires et primes des chauffeurs par mois",
+    "Nombre de chauffeurs",
+    "Salaires annuels et primes des chauffeurs",
+  ],
+};
+
+export const FLEX_SEEDS: Partial<Record<FaSectionKey, FlexSeed>> = {
+  PILIER1_LOGISTIQUE: { columns: ["DESIGNATION", "CAPACITE", "AGE MOYEN", "QTE", "OBSERVATIONS"] },
+  PILIER2_ENCAISSEMENTS: {
+    columns: ["DESIGNATION", "DATE DE FACTURATION", "DATE DE PAIEMENT", "MODE DE PAIEMENT", "MONTANT", "BANQUE"],
   },
-  PILIER4_RISQUES: {
-    columns: [
-      { field: "nature", header: "Nature du risque" },
-      { field: "facteurs", header: "Facteurs de risque" },
-      { field: "mesures", header: "Mesures de mitigation" },
-    ],
-  },
+  PILIER2_MOTIF_TECHNIQUE: { columns: ["DESIGNATION", "QUANTITE"] },
+  PILIER2_MARCHE_CONCURRENCE: { columns: ["N°", "ENTREPRISE", "LOCALISATION", "ACTIVITES / PRODUITS PERTINENTS"] },
+  PILIER2_H1_PRODUCTION: PRODUCTION_SEED,
+  PILIER2_H1_CHARGES: CHARGES_SEED,
+  PILIER2_H2_PRODUCTION: PRODUCTION_SEED,
+  PILIER2_H2_CHARGES: CHARGES_SEED,
 };
 
 export interface KeyValueField {
   field: string;
   label: string;
+  /** Rendered as a multi-line text area instead of a single-line input. */
+  multiline?: boolean;
 }
 
 export const KEY_VALUE_CONFIGS: Partial<Record<FaSectionKey, KeyValueField[]>> = {
   COVER_INFOS_DEMANDE: [
-    { field: "reference", label: "Référence de la demande" },
-    { field: "dateReception", label: "Date de réception demande" },
-    { field: "montantSollicite", label: "Montant financement sollicité" },
-    { field: "equipement", label: "Équipement" },
+    { field: "reference", label: "Date et référence de la demande" },
+    { field: "montant", label: "Montant (vide : montant de l'échéancier)" },
     { field: "concessionnaire", label: "Concessionnaire" },
-    { field: "premierLoyerTtc", label: "1er loyer TTC" },
+    { field: "premierLoyerTtc", label: "1er loyer TTC (vide : celui de l'échéancier)" },
     { field: "risqueGlobal", label: "Risque global" },
     { field: "comiteCompetent", label: "Comité de crédit compétent" },
-    { field: "natureDemande", label: "Nature de la demande" },
-  ],
-  COVER_INFOS_INTERNES: [
-    { field: "derniersEtatsFinanciers", label: "Derniers états financiers reçus" },
-    { field: "fraisEtudeDossier", label: "Frais d'étude dossier" },
   ],
   PILIER2_CONTRAT: [
     { field: "dateEnregistrement", label: "Date d'enregistrement" },
@@ -204,11 +265,19 @@ export const KEY_VALUE_CONFIGS: Partial<Record<FaSectionKey, KeyValueField[]>> =
     { field: "dateSignature", label: "Date de signature" },
     { field: "maitreOuvrage", label: "Maître d'ouvrage" },
     { field: "delaisExecution", label: "Délais d'exécution" },
+    { field: "prixUnitaire", label: "Prix unitaire" },
     { field: "modalitePaiement", label: "Modalité de paiement" },
     { field: "delaiPaiement", label: "Délai de paiement" },
     { field: "domiciliation", label: "Domiciliation" },
     { field: "conditionsSuspensives", label: "Conditions suspensives du contrat" },
     { field: "conditionPaiement", label: "Condition de paiement" },
+  ],
+  PILIER2_ADOSSEMENT: [
+    { field: "typeEquipement", label: "Type d'équipement demandé par le client" },
+    { field: "nombreExistant", label: "Nombre existant à l'actif de la société" },
+    { field: "nombreSollicite", label: "Nombre sollicité" },
+    { field: "nombrePropose", label: "Nombre proposé" },
+    { field: "commentaireAnalyste", label: "Commentaire de l'analyste", multiline: true },
   ],
 };
 
@@ -249,6 +318,7 @@ function BILAN_LINES(): string[] {
     "Dettes fiscales et sociales",
     "Autres dettes",
     "Total Passif circulant",
+    "Total Trésorerie-Passif",
     "TOTAL GENERAL PASSIF",
   ];
 }

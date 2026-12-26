@@ -7,18 +7,25 @@ import {
   createAnalysisSheet,
   deleteFaSectionImage,
   getAnalysisSheet,
+  getFaObservations,
+  getFaRatioNorms,
+  getFaRatios,
   getFaSections,
   publishAnalysisSheet,
   unpublishAnalysisSheet,
+  updateFaRatioNorms,
   updateFaSection,
   uploadFaSectionImage,
 } from "./analysis-sheet.service";
-import type { FaSection, FaSectionImage, FaSectionKey } from "./schema";
+import type { FaRatioCode, FaSection, FaSectionImage, FaSectionKey } from "./schema";
 
 export const analysisSheetKeys = {
   all: [QUERY_SCOPES.analysisSheet] as const,
   detail: (caseId: string) => [QUERY_SCOPES.analysisSheet, caseId] as const,
   sections: (caseId: string) => [QUERY_SCOPES.analysisSheet, caseId, "sections"] as const,
+  ratios: (caseId: string) => [QUERY_SCOPES.analysisSheet, caseId, "ratios"] as const,
+  observations: (caseId: string) => [QUERY_SCOPES.analysisSheet, caseId, "observations"] as const,
+  norms: () => [QUERY_SCOPES.analysisSheet, "norms"] as const,
 };
 
 /**
@@ -63,7 +70,48 @@ export function useUpdateFaSection(caseId: string) {
       queryClient.setQueryData<FaSection[]>(analysisSheetKeys.sections(caseId), (sections) =>
         sections?.map((section) => (section.key === data.key ? data : section)),
       );
+      // The ratios are computed from the bilan and the compte de résultat.
+      if (data.key === "PILIER1_BILAN" || data.key === "PILIER1_COMPTE_RESULTAT") {
+        void queryClient.invalidateQueries({ queryKey: analysisSheetKeys.ratios(caseId) });
+      }
+      if (data.key === "OBSERVATIONS_REPONSES") {
+        void queryClient.invalidateQueries({ queryKey: analysisSheetKeys.observations(caseId) });
+      }
     },
+  });
+}
+
+/** The ratio synthesis of the case's FA, recomputed by the API from the bilan and compte de résultat. */
+export function useFaRatios(caseId: string) {
+  return useQuery({
+    queryKey: analysisSheetKeys.ratios(caseId),
+    queryFn: () => getFaRatios(caseId),
+  });
+}
+
+/** The DCM and comité observations on the dossier, with the analyst's answers. */
+export function useFaObservations(caseId: string) {
+  return useQuery({
+    queryKey: analysisSheetKeys.observations(caseId),
+    queryFn: () => getFaObservations(caseId),
+  });
+}
+
+/** The ratio norms in force (platform admin). */
+export function useFaRatioNorms() {
+  return useQuery({
+    queryKey: analysisSheetKeys.norms(),
+    queryFn: getFaRatioNorms,
+  });
+}
+
+/** Changes the ratio norms; every case's ratios are recomputed on next read. */
+export function useUpdateFaRatioNorms() {
+  return useApiMutation({
+    mutationFn: (thresholds: Partial<Record<FaRatioCode, number>>) => updateFaRatioNorms(thresholds),
+    invalidate: [analysisSheetKeys.all],
+    successToast: "Normes enregistrées",
+    errorToast: true,
   });
 }
 

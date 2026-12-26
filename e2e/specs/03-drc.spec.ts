@@ -36,15 +36,14 @@ test.describe("DRC · analyse des risques", () => {
     const marks: [string, string][] = [
       ["Pilier 1", "4"],
       ["Pilier 2", "3"],
-      ["Pilier 3", "5"],
-      ["Pilier 4", "3"],
+      ["Pilier 3", "4"],
     ];
     for (const [pillar, mark] of marks) {
       await dialog.getByLabel(new RegExp(`^Note ${pillar}`)).click();
       await page.getByRole("option", { name: `${mark} / 5` }).click();
     }
     await dialog.getByLabel("Observations").fill("Entreprise solide, sûretés à renforcer avant la mise en place.");
-    await expect(dialog.getByText(/3,75\s\/\s5/)).toBeVisible();
+    await expect(dialog.getByText(/3,67\s\/\s5/)).toBeVisible();
     await shot(page, testInfo, "drc", "notation-du-dossier");
     await aide(
       page,

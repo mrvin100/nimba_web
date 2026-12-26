@@ -8,7 +8,7 @@ import type { FaSectionKey, ScheduleSummary } from "./schema";
 
 /**
  * Read-only figures derived from the TA and the conditions de banque — never
- * editable, never persisted (see [FaSectionType]). §3.5 is literally the
+ * editable, never persisted (see [FaSectionType]). 2.10 is literally the
  * imported échéancier, so it links to the tab that already renders it rather
  * than duplicating the table here.
  */
@@ -19,7 +19,7 @@ export function FaComputedSection({
 }: Readonly<{ caseId: string; sectionKey: FaSectionKey; taSummary: ScheduleSummary | null }>) {
   const { data: creditCase } = useCreditCase(caseId);
 
-  if (sectionKey === "PILIER3_SIMULATION_FINANCEMENT") {
+  if (sectionKey === "PILIER2_SIMULATION_FINANCEMENT") {
     return (
       <div className="space-y-2 text-sm">
         <p className="text-muted-foreground">
@@ -32,7 +32,7 @@ export function FaComputedSection({
     );
   }
 
-  // PILIER3_RENTABILITE_BANQUE
+  // PILIER2_RENTABILITE_BANQUE
   const conditions = creditCase?.conditionsDeBanque;
   return (
     <div className="space-y-1 text-sm">
