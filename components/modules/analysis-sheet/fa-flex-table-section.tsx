@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { getErrorMessage } from "@/lib/api-error";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useUpdateFaSection } from "./useAnalysisSheet";
+import { FLEX_SEEDS } from "./fa-section-config";
 import type { FaFlexTableContent, FaSection } from "./schema";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
@@ -24,6 +25,18 @@ function parseContent(json: string | null): FaFlexTableContent {
 
 const DEFAULT_COLUMNS = ["DESIGNATION", "QUANTITE"];
 
+/** The saved content, or the section's usual starting columns and rows while nothing was saved. */
+function initialContent(section: FaSection): FaFlexTableContent {
+  const content = parseContent(section.contentJson ?? section.defaultContentJson);
+  const seed = FLEX_SEEDS[section.key];
+  if (content.columns.length > 0 || !seed) return content;
+  return {
+    ...content,
+    columns: seed.columns,
+    rows: (seed.rows ?? []).map((label) => [label, ...seed.columns.slice(1).map(() => "")]),
+  };
+}
+
 /**
  * Editor of a FLEX_TABLE section — the analyst defines the column headers
  * themselves (the Pilier 3 hypothesis tables differ per dossier: désignation/
@@ -38,9 +51,7 @@ export function FaFlexTableSection({
 }: Readonly<{ caseId: string; section: FaSection; locked: boolean }>) {
   const update = useUpdateFaSection(caseId);
   const form = useForm<FaFlexTableContent>({
-    values: {
-      ...parseContent(section.contentJson ?? section.defaultContentJson),
-    },
+    values: initialContent(section),
   });
   const columns = useWatch({ control: form.control, name: "columns" }) ?? [];
   const rows = useWatch({ control: form.control, name: "rows" }) ?? [];

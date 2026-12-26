@@ -13,6 +13,7 @@ export const ROUTES = {
   ADMIN_ORGANIZATION: "/admin/organization",
   ADMIN_AUDIT: "/admin/audit",
   ADMIN_LICENCE: "/admin/licence",
+  ADMIN_RATIO_NORMS: "/admin/normes-ratios",
   AIDE: "/aide",
 } as const;
 
