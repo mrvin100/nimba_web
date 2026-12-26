@@ -4,6 +4,7 @@ import { GUARANTEE_KIND_LABELS } from "@/components/modules/guarantee";
 import { useCaseCurrency } from "@/components/modules/credit-case";
 import { formatAmount, formatDate, formatPercent, orDash } from "@/lib/format";
 import type { Pv } from "./schema";
+import { RichTextView } from "@/components/shared/rich-text-editor";
 
 function Row({ label, children }: Readonly<{ label: string; children: React.ReactNode }>) {
   return (
@@ -79,11 +80,11 @@ export function PvSnapshotView({ pv }: Readonly<{ pv: Pv }>) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <p className="mb-1 text-sm font-medium">Points forts</p>
-            <p className="whitespace-pre-wrap text-sm">{pointsForts || "—"}</p>
+            <RichTextView value={pointsForts} />
           </div>
           <div>
             <p className="mb-1 text-sm font-medium">Points faibles</p>
-            <p className="whitespace-pre-wrap text-sm">{pointsFaibles || "—"}</p>
+            <RichTextView value={pointsFaibles} />
           </div>
         </div>
       )}

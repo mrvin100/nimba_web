@@ -37,14 +37,11 @@ export function FaBoundSection({
 }: Readonly<{ caseId: string; sectionKey: FaSectionKey; taSummary: ScheduleSummary | null }>) {
   switch (sectionKey) {
     case "PILIER1_INFOS_GENERALES":
-    case "PILIER1_REGULARITE":
       return <ClientIdentityCard caseId={caseId} />;
     case "COVER_CONDITIONS_BANQUE":
-    case "CONCLUSION_CONDITIONS_BANQUE":
       return <ConditionsDeBanqueCard caseId={caseId} />;
     case "COVER_GARANTIES":
-    case "PILIER4_SURETES":
-    case "CONCLUSION_GARANTIES":
+    case "PILIER3_SURETES":
       return <GuaranteePanel caseId={caseId} />;
     case "CONCLUSION_ARTICULATION":
       return <ArticulationSummary caseId={caseId} taSummary={taSummary} />;

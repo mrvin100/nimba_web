@@ -44,26 +44,26 @@ export type FaSectionType =
   | "FINANCIAL"
   | "IMAGE"
   | "COMPUTED"
-  | "BOUND";
+  | "BOUND"
+  | "RATIOS"
+  | "OBSERVATIONS";
 
-/** The FA's top-level tabs (mirrors the backend enum). */
-export type FaPilier = "COVER" | "PILIER_1" | "PILIER_2" | "PILIER_3" | "PILIER_4" | "CONCLUSION" | "ANNEXES";
+/** The FA's top-level tabs (mirrors the backend enum), in document order. */
+export type FaPilier = "COVER" | "PILIER_1" | "PILIER_2" | "PILIER_3" | "CONCLUSION" | "OBSERVATIONS" | "ANNEXES";
 
 /**
- * One section key of the full FA structure — both leasing variants, mirroring
- * the backend registry (docs/nimba-fa-document-spec.md §3–§4).
+ * One section key of the FA, following the bank's December 2026 models — both
+ * leasing variants, mirroring the backend registry. The PV binds
+ * CONCLUSION_POINTS_FORTS and CONCLUSION_POINTS_FAIBLES at finalization.
  */
 export type FaSectionKey =
   | "COVER_INFOS_DEMANDE"
-  | "COVER_INFOS_INTERNES"
   | "COVER_PROPOSITION"
   | "COVER_CONDITIONS_BANQUE"
   | "COVER_GARANTIES"
   | "PILIER1_INFOS_GENERALES"
-  | "PILIER1_REGULARITE"
   | "PILIER1_SIGNATAIRES"
   | "PILIER1_POUVOIRS"
-  | "PILIER1_DERNIERE_VISITE"
   | "PILIER1_MOUVEMENTS"
   | "PILIER1_RENTABILITE_COMPTE"
   | "PILIER1_ACTIONNARIAT"
@@ -74,42 +74,49 @@ export type FaSectionKey =
   | "PILIER1_LOGISTIQUE"
   | "PILIER1_CLIENTS"
   | "PILIER1_FOURNISSEURS"
-  | "PILIER1_FONCTIONNEMENT_ACTIVITE"
   | "PILIER1_CONTRATS_REALISES"
   | "PILIER1_ENGAGEMENTS_NOS_LIVRES"
   | "PILIER1_ENGAGEMENTS_CONFRERES"
   | "PILIER1_CENTRALE_RISQUES"
   | "PILIER1_ENGAGEMENTS_APPARENTES"
+  | "PILIER1_ENGAGEMENTS_EXTRA_BANCAIRES"
   | "PILIER1_BILAN"
   | "PILIER1_COMPTE_RESULTAT"
+  | "PILIER1_RATIOS"
   | "PILIER1_SYNTHESE"
   | "PILIER1_SYNTHESE_PAYEUR"
   | "PILIER2_CONTRAT"
   | "PILIER2_CONNAISSANCE_MO"
-  | "PILIER2_PLANNING"
-  | "PILIER2_MARCHE_SECTEUR"
+  | "PILIER2_ENCAISSEMENTS"
+  | "PILIER2_ANALYSE_FINANCIERE_CONTRAT"
+  | "PILIER2_PLAN_TRESORERIE"
+  | "PILIER2_MARCHE_PRESENTATION"
   | "PILIER2_MARCHE_DEMANDE"
   | "PILIER2_MARCHE_OFFRE"
+  | "PILIER2_MARCHE_CONCURRENCE"
   | "PILIER2_POSITIONNEMENT"
-  | "PILIER2_ENCAISSEMENTS"
-  | "PILIER3_BESOINS"
-  | "PILIER3_JUSTIFICATIFS"
-  | "PILIER3_HYPOTHESE_H1"
-  | "PILIER3_HYPOTHESE_H2"
-  | "PILIER3_HYPOTHESE_CHARGES"
-  | "PILIER3_CEP"
-  | "PILIER3_DECAISSEMENT"
-  | "PILIER3_RENTABILITE_BANQUE"
-  | "PILIER3_SIMULATION_FINANCEMENT"
-  | "PILIER4_RISQUES"
-  | "PILIER4_SURETES"
-  // BOUND onto the PV at finalization — see the pv module's PvSnapshot.
+  | "PILIER2_BESOINS"
+  | "PILIER2_EQUIPEMENT"
+  | "PILIER2_MOTIF_TECHNIQUE"
+  | "PILIER2_ADOSSEMENT"
+  | "PILIER2_H1_PRODUCTION"
+  | "PILIER2_H1_CHARGES"
+  | "PILIER2_H1_CEP"
+  | "PILIER2_H2_PRODUCTION"
+  | "PILIER2_H2_CHARGES"
+  | "PILIER2_H2_CEP"
+  | "PILIER2_CEP_COMMENTAIRE"
+  | "PILIER2_RENTABILITE_BANQUE"
+  | "PILIER2_SIMULATION_FINANCEMENT"
+  | "PILIER3_RISQUES"
+  | "PILIER3_SURETES"
   | "CONCLUSION_POINTS_FORTS"
   | "CONCLUSION_POINTS_FAIBLES"
   | "CONCLUSION_OPPORTUNITES"
   | "CONCLUSION_ARTICULATION"
-  | "CONCLUSION_GARANTIES"
-  | "CONCLUSION_CONDITIONS_BANQUE"
+  | "CONCLUSION_FOURNISSEUR"
+  | "CONCLUSION_CONDITIONS_ACQUISITION"
+  | "OBSERVATIONS_REPONSES"
   | "ANNEXE_PAYEUR_BILAN"
   | "ANNEXE_PAYEUR_COMPTE_RESULTAT"
   | "ANNEXE_LISTE_CLIENTS";
@@ -140,10 +147,12 @@ export interface FaSection {
   updatedAt: string | null;
   defaultContentJson: string | null;
   images: FaSectionImage[];
+  /** Filled only when the dossier needs it; left empty, the export leaves it out. */
+  optional: boolean;
 }
 
 export const faSectionContentSchema = z.object({
-  contentJson: z.string().max(20000, "20 000 caractères maximum").optional(),
+  contentJson: z.string().max(200000, "Texte trop long").optional(),
 });
 
 export type FaSectionContentInput = z.infer<typeof faSectionContentSchema>;
@@ -175,6 +184,52 @@ export interface FaFinancialContent {
   years: string[];
   lines: FaFinancialLine[];
   commentaire?: string;
+}
+
+/** The ratio synthesis: computed figures, only the observation per ratio is typed. */
+export interface FaRatiosContent {
+  observations: Partial<Record<FaRatioCode, string>>;
+}
+
+/** The analyst's answer per observation, keyed by observation id. */
+export interface FaObservationsContent {
+  reponses: Record<string, string>;
+}
+
+export type FaRatioCode =
+  | "IMMOBILISATION"
+  | "ENDETTEMENT"
+  | "RENDEMENT_ACTIFS"
+  | "LIQUIDITE_GENERALE"
+  | "CROISSANCE_ACTIVITE";
+
+/** One ratio of the synthesis, computed by the API from the captured bilan and compte de résultat. */
+export interface FaRatio {
+  code: FaRatioCode;
+  designation: string;
+  methode: string;
+  norme: string;
+  valeurPct: number | null;
+  /** Whether the value meets the norm; null when a figure it needs is missing. */
+  conforme: boolean | null;
+}
+
+/** One observation of the DCM or the comité, with the analyst's saved answer. */
+export interface FaObservation {
+  id: string;
+  source: "DCM" | "COMITE";
+  observation: string;
+  occurredAt: string;
+  reponse: string | null;
+}
+
+/** One ratio norm as the admin sees it (the bank's usual value and the one in force). */
+export interface FaRatioNorm {
+  code: FaRatioCode;
+  designation: string;
+  comparator: "SUPERIEUR" | "INFERIEUR";
+  defaultThreshold: number;
+  threshold: number;
 }
 
 export interface FaImageContent {

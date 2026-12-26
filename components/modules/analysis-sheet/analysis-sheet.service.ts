@@ -1,6 +1,15 @@
 import { api } from "@/lib/api-client";
 import { env } from "@/lib/env";
-import type { AnalysisSheet, FaSection, FaSectionImage, FaSectionKey } from "./schema";
+import type {
+  AnalysisSheet,
+  FaObservation,
+  FaRatio,
+  FaRatioCode,
+  FaRatioNorm,
+  FaSection,
+  FaSectionImage,
+  FaSectionKey,
+} from "./schema";
 
 const basePath = (caseId: string) => `credit-cases/${caseId}/analysis-sheet`;
 
@@ -22,6 +31,26 @@ export function getFaSections(caseId: string): Promise<FaSection[]> {
 /** Replaces one editable section's content (409 once the FA is published). */
 export function updateFaSection(caseId: string, key: FaSectionKey, contentJson: string | null): Promise<FaSection> {
   return api.put(`${basePath(caseId)}/sections/${key}`, { json: { contentJson } }).json<FaSection>();
+}
+
+/** The ratio synthesis computed from the captured bilan and compte de résultat. */
+export function getFaRatios(caseId: string): Promise<FaRatio[]> {
+  return api.get(`${basePath(caseId)}/ratios`).json<FaRatio[]>();
+}
+
+/** The DCM and comité observations, each with the analyst's saved answer. */
+export function getFaObservations(caseId: string): Promise<FaObservation[]> {
+  return api.get(`${basePath(caseId)}/observations`).json<FaObservation[]>();
+}
+
+/** The ratio norms in force (platform admin). */
+export function getFaRatioNorms(): Promise<FaRatioNorm[]> {
+  return api.get("admin/fa-ratio-norms").json<FaRatioNorm[]>();
+}
+
+/** Changes the ratio norms (platform admin); published FAs keep theirs. */
+export function updateFaRatioNorms(thresholds: Partial<Record<FaRatioCode, number>>): Promise<FaRatioNorm[]> {
+  return api.put("admin/fa-ratio-norms", { json: { thresholds } }).json<FaRatioNorm[]>();
 }
 
 /** Locks the FA (409 if already published). */
