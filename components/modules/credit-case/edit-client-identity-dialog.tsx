@@ -54,6 +54,8 @@ function toClientPayload(client: Client, values: ClientIdentityInput): ClientFor
     raisonSociale: client.raisonSociale,
     sigle: orUndefined(client.sigle),
     rccm: orUndefined(client.rccm),
+    capitalSocial: orUndefined(client.capitalSocial),
+    fonctionDirigeant: orUndefined(client.fonctionDirigeant),
     formeJuridique: orUndefined(values.formeJuridique),
     dateCreation: values.dateCreation,
     adressePhysique: orUndefined(values.adressePhysique),

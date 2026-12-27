@@ -150,6 +150,10 @@ export interface CreditCase extends CreditCaseSummary {
   objetFinancement: string | null;
   /** How the guarantees still to be collected are formalized. */
   conventionGaranties: GuaranteeConvention | null;
+  /** The equipment's supplier, from the supplier referential. */
+  supplierId: string | null;
+  /** The leasing contract's number, printed on the bons de commande et à livrer. */
+  numeroContratLeasing: string | null;
 }
 
 export type GuaranteeConvention = "SOUS_SEING_PRIVE" | "NOTARIEE";
@@ -163,6 +167,8 @@ export const GUARANTEE_CONVENTION_LABELS: Record<GuaranteeConvention, string> = 
 export const financingDetailsSchema = z.object({
   objetFinancement: z.string().max(500, "500 caractères maximum").optional(),
   conventionGaranties: z.enum(["SOUS_SEING_PRIVE", "NOTARIEE"]).nullable().optional(),
+  supplierId: z.string().nullable().optional(),
+  numeroContratLeasing: z.string().max(50, "50 caractères maximum").optional(),
 });
 
 export type FinancingDetailsInput = z.infer<typeof financingDetailsSchema>;

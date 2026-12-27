@@ -75,6 +75,7 @@ function dossierSubItems(base: RegExp): (pathname: string) => NavSubItem[] {
       { label: "Amortissement", href: `${match[0]}?tab=amortissement` },
       { label: "PV", href: `${match[0]}?tab=pv` },
       { label: "Notification", href: `${match[0]}?tab=notification` },
+      { label: "Bons", href: `${match[0]}?tab=bons` },
       { label: "FMP", href: `${match[0]}?tab=fmp` },
     ];
   };

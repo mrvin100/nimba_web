@@ -1,13 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Controller, useForm, useWatch, type Control, type UseFormSetValue } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText } from "lucide-react";
 import { FinancingDetailsFields } from "@/components/modules/credit-case/financing-details-fields";
 import type { CreditCase } from "@/components/modules/credit-case";
-import { CIVILITY_LABELS } from "@/components/modules/identity";
-import { SignatoryCombobox } from "@/components/modules/signatory";
+import { SignatoryFieldsGroup } from "@/components/modules/signatory";
 import { getErrorMessage } from "@/lib/api-error";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useSaveFinancingNotice } from "./useFinancingNotice";
@@ -135,8 +133,22 @@ export function FinancingNoticeForm({
       </FieldGroup>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <SignatoryGroup index={1} control={form.control} setValue={form.setValue} />
-        <SignatoryGroup index={2} control={form.control} setValue={form.setValue} />
+        <SignatoryFieldsGroup
+          label="Signataire de gauche"
+          control={form.control}
+          setValue={form.setValue}
+          nomName="signataire1.nom"
+          titreName="signataire1.titre"
+          civiliteName="signataire1.civilite"
+        />
+        <SignatoryFieldsGroup
+          label="Signataire de droite"
+          control={form.control}
+          setValue={form.setValue}
+          nomName="signataire2.nom"
+          titreName="signataire2.titre"
+          civiliteName="signataire2.civilite"
+        />
       </div>
 
       {form.formState.errors.root && (
@@ -156,66 +168,5 @@ export function FinancingNoticeForm({
         )}
       </div>
     </form>
-  );
-}
-
-/**
- * One signatory, chosen like a caution's: a known signatory fills nom, titre
- * and civilité in one pick; « Modifier » reopens the fields for a manual
- * correction.
- */
-function SignatoryGroup({
-  index,
-  control,
-  setValue,
-}: Readonly<{ index: 1 | 2; control: Control<FinancingNoticeInput>; setValue: UseFormSetValue<FinancingNoticeInput> }>) {
-  const key = index === 1 ? "signataire1" : "signataire2";
-  const [locked, setLocked] = useState(false);
-  const civilite = useWatch({ control, name: `${key}.civilite` });
-
-  return (
-    <div className="space-y-3 rounded-md border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground">
-          Signataire {index === 1 ? "de gauche" : "de droite"}
-          {civilite && ` (${civilite})`}
-        </p>
-        <SignatoryCombobox
-          onSelect={(nom, titre, civility) => {
-            setValue(`${key}.nom`, nom, { shouldDirty: true, shouldValidate: true });
-            setValue(`${key}.titre`, titre, { shouldDirty: true, shouldValidate: true });
-            setValue(`${key}.civilite`, civility ? CIVILITY_LABELS[civility] : "", { shouldDirty: true });
-            setLocked(true);
-          }}
-        />
-      </div>
-      <Controller
-        control={control}
-        name={`${key}.nom`}
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Nom complet</FieldLabel>
-            <Input {...field} id={field.name} disabled={locked} aria-invalid={fieldState.invalid} />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
-      />
-      <Controller
-        control={control}
-        name={`${key}.titre`}
-        render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>Titre</FieldLabel>
-            <Input {...field} id={field.name} disabled={locked} aria-invalid={fieldState.invalid} />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
-      />
-      {locked && (
-        <Button type="button" variant="ghost" size="sm" onClick={() => setLocked(false)}>
-          Modifier
-        </Button>
-      )}
-    </div>
   );
 }

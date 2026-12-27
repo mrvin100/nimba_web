@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil } from "lucide-react";
 import { useSession } from "@/components/modules/identity";
+import { SupplierField, useSuppliers } from "@/components/modules/supplier";
 import { isDriEditable, useWorkflowState } from "@/components/modules/workflow";
 import { getErrorMessage } from "@/lib/api-error";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -29,13 +30,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function toFormValues(creditCase: CreditCase): FinancingDetailsInput {
   return {
     objetFinancement: creditCase.objetFinancement ?? "",
     conventionGaranties: creditCase.conventionGaranties,
+    supplierId: creditCase.supplierId,
+    numeroContratLeasing: creditCase.numeroContratLeasing ?? "",
   };
 }
 
@@ -50,6 +54,7 @@ export function FinancingDetailsCard({ caseId }: Readonly<{ caseId: string }>) {
   const { data: workflowState } = useWorkflowState(caseId);
   const session = useSession();
   const canEdit = session.hasDepartment("DRI") && isDriEditable(workflowState?.status);
+  const { data: suppliers } = useSuppliers();
 
   if (isPending) {
     return (
@@ -69,7 +74,7 @@ export function FinancingDetailsCard({ caseId }: Readonly<{ caseId: string }>) {
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
             <CardTitle className="text-base">Détails du financement</CardTitle>
-            <CardDescription>Saisis une fois, repris sur la fiche d&apos;analyse, la notification et la FMP.</CardDescription>
+            <CardDescription>Saisis une fois, repris sur la fiche d&apos;analyse, la notification, les bons et la FMP.</CardDescription>
           </div>
           {canEdit && <EditFinancingDetailsDialog caseId={caseId} creditCase={data} />}
         </div>
@@ -79,6 +84,10 @@ export function FinancingDetailsCard({ caseId }: Readonly<{ caseId: string }>) {
         <DetailRow label="Convention des garanties">
           {data.conventionGaranties ? GUARANTEE_CONVENTION_LABELS[data.conventionGaranties] : "—"}
         </DetailRow>
+        <DetailRow label="Fournisseur">
+          {suppliers?.find((supplier) => supplier.id === data.supplierId)?.raisonSociale ?? "—"}
+        </DetailRow>
+        <DetailRow label="N° du contrat de leasing">{data.numeroContratLeasing ?? "—"}</DetailRow>
       </CardContent>
     </Card>
   );
@@ -120,6 +129,22 @@ function EditFinancingDetailsDialog({ caseId, creditCase }: Readonly<{ caseId: s
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <FieldGroup>
             <FinancingDetailsFields control={form.control} objetName="objetFinancement" conventionName="conventionGaranties" />
+            <Controller
+              control={form.control}
+              name="supplierId"
+              render={({ field }) => <SupplierField id="supplierId" value={field.value} onChange={field.onChange} />}
+            />
+            <Controller
+              control={form.control}
+              name="numeroContratLeasing"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor={field.name}>N° du contrat de leasing</FieldLabel>
+                  <Input {...field} value={field.value ?? ""} id={field.name} aria-invalid={fieldState.invalid} />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
             {form.formState.errors.root && (
               <Field data-invalid>
                 <FieldError errors={[form.formState.errors.root]} />

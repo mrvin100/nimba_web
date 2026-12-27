@@ -1,5 +1,6 @@
 export { SignatoryManagementCard } from "./signatory-management-card";
 export { SignatoryCombobox } from "./signatory-combobox";
+export { SignatoryFieldsGroup } from "./signatory-fields-group";
 export { useSignatoryOptions, useSignatories, signatoryKeys } from "./useSignatory";
 export {
   SIGNATORY_CATEGORIES,

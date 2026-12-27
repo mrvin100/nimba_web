@@ -24,6 +24,8 @@ export interface Client {
   activiteDeBase: string | null;
   codeNif: string | null;
   rccm: string | null;
+  capitalSocial: string | null;
+  fonctionDirigeant: string | null;
   principalDirigeant: string | null;
   dateEntreeRelation: string | null;
   dateDerniereVisite: string | null;
@@ -54,6 +56,8 @@ export interface ClientFormInput {
   activiteDeBase?: string;
   codeNif?: string;
   rccm?: string;
+  capitalSocial?: string;
+  fonctionDirigeant?: string;
   principalDirigeant?: string;
   dateEntreeRelation?: string;
   dateDerniereVisite?: string;
@@ -83,6 +87,8 @@ export const createClientSchema = z.object({
   sigle: z.string().max(100, "100 caractères maximum").optional(),
   adressePhysique: z.string().max(300, "300 caractères maximum").optional(),
   rccm: z.string().max(50, "50 caractères maximum").optional(),
+  capitalSocial: z.string().max(100, "100 caractères maximum").optional(),
+  fonctionDirigeant: z.string().max(100, "100 caractères maximum").optional(),
   agence: z.string().max(100, "100 caractères maximum").optional(),
   gestionnaire: z.string().max(100, "100 caractères maximum").optional(),
   // Sent to the backend as a LocalDate: omit it when blank rather than sending "" (which can't be parsed).
@@ -116,6 +122,8 @@ export const updateClientSchema = z.object({
   activiteDeBase: z.string().max(300, "300 caractères maximum").optional(),
   codeNif: z.string().max(50, "50 caractères maximum").optional(),
   rccm: z.string().max(50, "50 caractères maximum").optional(),
+  capitalSocial: z.string().max(100, "100 caractères maximum").optional(),
+  fonctionDirigeant: z.string().max(100, "100 caractères maximum").optional(),
   principalDirigeant: z.string().max(200, "200 caractères maximum").optional(),
   dateEntreeRelation: optionalClientDate,
   dateDerniereVisite: optionalClientDate,
