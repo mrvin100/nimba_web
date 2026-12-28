@@ -105,8 +105,8 @@ export async function ensureClient(): Promise<string> {
   return (await res.json()).id;
 }
 
-type Stage = "SUBMITTED" | "EN_REVUE_DRC" | "EN_VERIFICATION_DCM" | "PRET_POUR_COMITE" | "APPROUVE";
-const ORDER = ["BROUILLON", "EN_REVUE_DCM", "EN_REVUE_DRC", "EN_VERIFICATION_DCM", "PRET_POUR_COMITE", "APPROUVE"];
+type Stage = "SUBMITTED" | "EN_REVUE_DRC" | "EN_VERIFICATION_DCM" | "PRET_POUR_COMITE" | "APPROUVE" | "EN_SIGNATURE";
+const ORDER = ["BROUILLON", "EN_REVUE_DCM", "EN_REVUE_DRC", "EN_VERIFICATION_DCM", "PRET_POUR_COMITE", "APPROUVE", "EN_SIGNATURE"];
 
 async function workflowStatus(caseId: string): Promise<string | null> {
   const dri = await asActor("dri");
@@ -118,6 +118,14 @@ async function act(key: string, caseId: string, action: string): Promise<void> {
   const ctx = await asActor(key);
   const res = await ctx.post(`credit-cases/${caseId}/workflow/actions`, { data: { action } });
   if (!res.ok()) throw new Error(`${key} ${action} failed: ${res.status()} ${await res.text()}`);
+}
+
+/** Generates the dossier's FMP through the API when the DCM spec has not, so the mise en place can be confirmed. */
+export async function ensureFmp(caseId: string): Promise<void> {
+  const dcm = await asActor("dcm");
+  if ((await dcm.get(`credit-cases/${caseId}/fmp`)).ok()) return;
+  const res = await dcm.post(`credit-cases/${caseId}/fmp`, { data: { numeroPret: "PRT-2026-0001", garantieRef: null } });
+  if (!res.ok()) throw new Error(`FMP failed: ${res.status()} ${await res.text()}`);
 }
 
 /** The DCM and DRC verdicts go through the FA review, the only way the server accepts them. */
@@ -185,6 +193,17 @@ export async function ensureCaseAt(stage: Stage): Promise<string> {
       async () => {
         await act("exco1", caseId, "APPROVE");
         await act("exco2", caseId, "APPROVE");
+      },
+    ],
+    [
+      "APPROUVE",
+      async () => {
+        // Finalizing the PV opens the signature (APPROUVE → EN_SIGNATURE).
+        const dcm = await asActor("dcm");
+        const pv = await dcm.post(`credit-cases/${caseId}/pv`, { data: { seanceDate: "2026-12-19" } });
+        if (!pv.ok()) throw new Error(`PV failed: ${pv.status()} ${await pv.text()}`);
+        const finalized = await dcm.post(`credit-cases/${caseId}/pv/finalize`);
+        if (!finalized.ok()) throw new Error(`PV finalize failed: ${finalized.status()} ${await finalized.text()}`);
       },
     ],
   ];

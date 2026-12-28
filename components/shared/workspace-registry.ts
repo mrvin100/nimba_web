@@ -62,7 +62,7 @@ export interface WorkspaceConfig {
  * workspace's dossier list — same tabs in every direction (each document tab
  * is read-only outside its authoring direction; the page itself decides what
  * the viewer can do). One tab per generated/imported document — Amortissement
- * (TA), Fiche d'analyse (FA), PV, notification and FMP — same as the physical dossier is
+ * (TA), Fiche d'analyse (FA), PV, notification, bons and FMP, then the after-comité follow-up — same as the physical dossier is
  * organized, instead of stacking every document under one overview screen.
  */
 function dossierSubItems(base: RegExp): (pathname: string) => NavSubItem[] {
@@ -77,6 +77,7 @@ function dossierSubItems(base: RegExp): (pathname: string) => NavSubItem[] {
       { label: "Notification", href: `${match[0]}?tab=notification` },
       { label: "Bons", href: `${match[0]}?tab=bons` },
       { label: "FMP", href: `${match[0]}?tab=fmp` },
+      { label: "Après comité", href: `${match[0]}?tab=apres-comite` },
     ];
   };
 }
