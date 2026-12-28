@@ -10,6 +10,7 @@ import {
 import { AnalysisSheetPanel } from "@/components/modules/analysis-sheet";
 import { FinancingNoticePanel } from "@/components/modules/financing-notice";
 import { FmpPanel } from "@/components/modules/fmp";
+import { FollowUpPanel } from "@/components/modules/follow-up";
 import { LeasingOrdersPanel } from "@/components/modules/leasing-order";
 import { GuaranteePanel } from "@/components/modules/guarantee";
 import { PvPanel } from "@/components/modules/pv";
@@ -72,6 +73,10 @@ export function CreditCaseTabs({ caseId, backHref }: Readonly<{ caseId: string; 
 
   if (tab === "fmp") {
     return <FmpPanel caseId={caseId} />;
+  }
+
+  if (tab === "apres-comite") {
+    return <FollowUpPanel caseId={caseId} />;
   }
 
   if (tab === "parametres") {
