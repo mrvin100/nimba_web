@@ -21,6 +21,7 @@ export const QUERY_SCOPES = {
   financingNotice: "financing-notice",
   suppliers: "suppliers",
   leasingOrders: "leasing-orders",
+  followUp: "follow-up",
   review: "review",
   client: "client",
   caution: "caution",

@@ -47,7 +47,14 @@ export const WORKFLOW_REVIEW_DEPARTMENT: Partial<Record<WorkflowStatus, Departme
   EN_ARCHIVAGE: "DCM",
   EN_REVUE_DRC: "DRC",
   PRET_POUR_COMITE: "COMITE",
+  APPROUVE: "DCM",
+  EN_SIGNATURE: "DRI",
+  SIGNE: "DCM",
+  EN_COURS: "DCM",
 };
+
+/** The DRI's constitution stages: the dossier's own data stays editable only there. */
+const DRI_EDITING_STATUSES: readonly WorkflowStatus[] = ["BROUILLON", "CORRECTIONS_DRI", "A_COMPLETER"];
 
 /**
  * Whether the dossier's constitution (client identity, conditions de banque,
@@ -58,7 +65,7 @@ export const WORKFLOW_REVIEW_DEPARTMENT: Partial<Record<WorkflowStatus, Departme
  * edit actions on this in addition to the DRI department check.
  */
 export function isDriEditable(status: WorkflowStatus | undefined): boolean {
-  return status !== undefined && WORKFLOW_REVIEW_DEPARTMENT[status] === "DRI";
+  return status !== undefined && DRI_EDITING_STATUSES.includes(status);
 }
 
 /** A move an actor can make on a dossier (mirrors the backend enum). */
@@ -71,6 +78,10 @@ export const WORKFLOW_ACTIONS = [
   "SEND_TO_COMITE",
   "REJECT",
   "ARCHIVE",
+  "OPEN_SIGNATURE",
+  "DECLARE_SIGNED",
+  "CONFIRM_SETUP",
+  "CLOSE",
 ] as const;
 export type WorkflowActionType = (typeof WORKFLOW_ACTIONS)[number];
 
@@ -83,6 +94,10 @@ export const WORKFLOW_ACTION_LABELS: Record<WorkflowActionType, string> = {
   SEND_TO_COMITE: "Envoyer au comité",
   REJECT: "Rejeter",
   ARCHIVE: "Archiver le dossier",
+  OPEN_SIGNATURE: "Ouvrir la signature",
+  DECLARE_SIGNED: "Déclarer le dossier signé",
+  CONFIRM_SETUP: "Confirmer la mise en place",
+  CLOSE: "Clôturer le dossier",
 };
 
 export interface WorkflowEvent {
