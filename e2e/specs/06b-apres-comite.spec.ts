@@ -22,7 +22,7 @@ test.describe("Après le comité · signature, mise en place et clôture", () =>
 
     await page.getByLabel("Libellé de la nouvelle pièce").fill("Attestation d'assurance du matériel");
     await page.getByRole("button", { name: "Ajouter", exact: true }).click();
-    await expect(page.getByText("Attestation d'assurance du matériel")).toBeVisible();
+    await expect(page.getByText("Attestation d'assurance du matériel", { exact: true })).toBeVisible();
 
     const attach = page.getByRole("button", { name: /^Joindre le scan de/ });
     for (let left = await attach.count(); left > 0; left = await attach.count()) {
